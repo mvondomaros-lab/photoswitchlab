@@ -772,3 +772,34 @@ derived minimum structure. Before, a list built from the minimum structure showe
 contacts created by the ring twist (for tetramethoxyazobenzene H···N 285 → 229 pm),
 which suggested that groups move together; from the start structure the crowded
 methoxy hydrogens separate (267 → 414 pm).
+
+## Substitute deliverables removed
+
+Instructor feedback: formal equivalence had produced deliverables whose only work is
+transcription. A sighted student exports a figure with one action; the accessible
+route asked for a copied path table, an atom-pair table and saved result reports as
+attachments, all of which a screen-reader user has to listen to and transfer value by
+value. These substitutes documented results that the required tables already contain.
+
+- Task 4: the atom-pair table is gone; one atom-pair distance in the start and the
+  minimum structure supports the explanation sentence.
+- Task 5: the three-row path table is gone. The step names the key values of the
+  path (ΔE to the start for start, energy maximum and end) from which both barriers
+  follow; the ΔE‡ table remains.
+- Task 6: the step no longer asks to compare transition energies and oscillator
+  strengths, which the graphical task never required.
+- Tasks 7 and 9: saved result reports are no longer attachments. Saving a report
+  remains available in the app but no task requires it.
+- The accessible spectrum report lists the absorption maximum, the cis/trans pair
+  and the color prediction first; the transition tables follow as collapsed sections.
+- Task 8 in both routes tells students with only one series to examine a second one
+  or to restrict trends to their own series. Without the Marburg course additions
+  the group paragraphs are hidden, and a single user had no data for this task.
+
+The visual protocol is textually unchanged and was kept byte-identical; the text
+protocol was regenerated. Its pages were not rendered in this session (no LibreOffice
+available): the removed fields only shorten pages that start with explicit page
+breaks. 92 JavaScript tests and the accessibility, teaching-material, site and binder
+Python tests passed. `tests/test_web.py::test_live_optimization_records` fails in the
+local environment with and without these changes (calculation worker exits with code
+-6). No screen-reader test was performed.

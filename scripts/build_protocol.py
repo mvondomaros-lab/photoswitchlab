@@ -188,7 +188,6 @@ def build(text_based=False):
         p("")
 
     substituents = ["CH₃", "OCH₃", "N(CH₃)₂", "CF₃", "CN", "NO₂"]
-    attachments = "Anlagen: [Dateinamen der gespeicherten Ergebnisberichte]"
 
     doc.add_heading("Molekulare Photoschalter", 0)
     doc.add_paragraph(course_subtitle, "Subtitle")
@@ -198,9 +197,9 @@ def build(text_based=False):
         p(
             "Dokumentieren Sie Ihre Berechnungen und deren Interpretation. Die Überschriften entsprechen den "
             "Versuchsschritten und Aufgaben in der Webapp; die Aufgabentexte stehen jeweils dabei. Übertragen Sie "
-            "die benötigten Werte aus der App und ergänzen Sie Ihre eigenen Deutungen. Wo eine Aufgabe Spektren "
-            "verlangt, speichern Sie die Ergebnisberichte und geben sie als Anlage ab. Ersetzen Sie die Angaben "
-            "in eckigen Klammern; die Felder erweitern sich beim Schreiben."
+            "die benötigten Werte aus der App und ergänzen Sie Ihre eigenen Deutungen. Abbildungen und Anlagen "
+            "sind nicht erforderlich. Ersetzen Sie die Angaben in eckigen Klammern; die Felder erweitern sich "
+            "beim Schreiben."
         )
     else:
         p(
@@ -210,8 +209,7 @@ def build(text_based=False):
         )
     p(
         "Speichern Sie die Datei regelmäßig. Laden Sie das ausgefüllte Protokoll"
-        + (" mit den Anlagen" if text_based else "")
-        + " in ILIAS hoch. Die Grundlagen finden Sie unter https://mvondomaros-lab.github.io/photoswitchlab/theory/."
+        " in ILIAS hoch. Die Grundlagen finden Sie unter https://mvondomaros-lab.github.io/photoswitchlab/theory/."
     )
 
     doc.add_heading("Struktur erstellen", 1)
@@ -259,17 +257,7 @@ def build(text_based=False):
         ],
         [8, 4.5, 4.5],
     )
-    if text_based:
-        table(
-            [
-                "Atompaar benachbarter Gruppen",
-                "Startstruktur / pm",
-                "Minimumstruktur / pm",
-            ],
-            [["[Atome und Gruppen]", "[Wert]", "[Wert]"]],
-            [8, 4.5, 4.5],
-        )
-    else:
+    if not text_based:
         figure(
             "Startstruktur: [gleich ausgerichtete 3D-Ansicht einfügen und beschriften]"
         )
@@ -277,20 +265,16 @@ def build(text_based=False):
             "Minimumstruktur: [gleich ausgerichtete 3D-Ansicht einfügen und beschriften]"
         )
     answer(
-        "Sterischer Einfluss und Vergleich mit unsubstituiertem trans-Azobenzol: [höchstens vier Sätze]"
+        "Sterischer Einfluss und Vergleich mit unsubstituiertem trans-Azobenzol: "
+        + (
+            "[höchstens vier Sätze, belegt mit dem Abstand eines Atompaars in Start- und Minimumstruktur]"
+            if text_based
+            else "[höchstens vier Sätze]"
+        )
     )
 
     task("task-analyze-reaction-path", new_page=True)
-    if text_based:
-        table(
-            ["Pfadstruktur", "ΔE zum Anfang / (kJ/mol)", "C–N=N–C / °"],
-            [
-                [label, "[Wert]", "[Wert]"]
-                for label in ("Anfang", "Energiemaximum", "Ende")
-            ],
-            [5, 6, 6],
-        )
-    else:
+    if not text_based:
         figure("[Energieprofil einfügen und beschriften]")
     table(
         ["Richtung", "ΔE‡ / (kJ/mol)", "ΔE‡ / RT bei 298 K"],
@@ -329,9 +313,7 @@ def build(text_based=False):
         [3, 4.5, 4.5, 5],
     )
     answer("Kleinstes und größtes ΔEmax: [Derivate und Werte]")
-    if text_based:
-        answer(attachments)
-    else:
+    if not text_based:
         figure("Spektrum zum kleinsten ΔEmax: [Abbildung einfügen und beschriften]")
         figure("Spektrum zum größten ΔEmax: [Abbildung einfügen und beschriften]")
     answer("Trend und Abweichung: [höchstens vier Sätze]")
@@ -361,9 +343,7 @@ def build(text_based=False):
         ],
         [3.5, 4.0, 4.5, 5.0],
     )
-    if text_based:
-        answer(attachments)
-    else:
+    if not text_based:
         figure("cis: [Spektrum einfügen und beschriften]")
         figure("trans: [Spektrum einfügen und beschriften]")
     answer(

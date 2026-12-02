@@ -98,7 +98,7 @@ def test_autonomous_accessible_tasks_are_shared_with_text_protocol_and_course_fi
         ):
             assert unavailable_action not in task
     assert "gemerkten" not in document_text
-    assert "Ergebnisberichte und geben sie als Anlage ab" in document_text
+    assert "Abbildungen und Anlagen sind nicht erforderlich" in document_text
     # Both task routes name colors wherever spectra are compared; none is optional.
     for task_id, task in tasks:
         if task_id in {

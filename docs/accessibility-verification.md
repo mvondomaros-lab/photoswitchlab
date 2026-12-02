@@ -74,7 +74,8 @@ JAWS and NVDA differ most in live regions, select menus and virtual-cursor handl
 ### Task 5: reaction path
 
 13. **J** The transition-structure search announces its result and the connection
-    check; the key-value table gives ΔE and dihedral for start, maximum and end.
+    check; the key-value table gives ΔE and dihedral for start, maximum and end,
+    and both barriers can be derived from it without copying the table.
 14. **J** The audible energy profile steps from path structure to path structure,
     speaks dihedral and ΔE in kJ/mol, and the pitch peaks at the maximum.
 

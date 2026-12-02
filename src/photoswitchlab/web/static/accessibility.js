@@ -671,11 +671,6 @@ globalThis.AccessibilityView = {
           .sort((a, b) => b.strength - a.strength || a.energy - b.energy || a.index - b.index);
         const spectralNote = `INDO/S–CIS. Beobachtungsfenster: ${fmt(spectrum.energy_ev?.[0])} bis ${fmt(spectrum.energy_ev?.at(-1))} eV. Relative Absorption in willkürlichen Einheiten.` +
           (spectrum.coverage_complete === false ? " Am oberen Rand fehlen möglicherweise Beiträge weiterer Übergänge; die Absorption kann dort unterschätzt werden." : "");
-        reportSections.push({title: "Stärkste elektronische Übergänge", paragraphs: [`Bis zu fünf stärkste Übergänge im Beobachtungsfenster ${fmt(spectrum.energy_ev[0], 1)}–${fmt(spectrum.energy_ev.at(-1), 1)} eV, absteigend nach Oszillatorstärke. Die Oszillatorstärke f beschreibt die berechnete Übergangsstärke; sie ist keine gemessene Absorbanz.`,
-          ...(!transitions.length ? ["Keine Übergänge mit positiver Oszillatorstärke im Beobachtungsfenster."] : [])],
-          columns: ["Übergang", "E / eV", "λ / nm", "Oszillatorstärke f"], rows: transitionRows});
-        if (additionalVisible.length) reportSections.push({title: "Weitere Übergänge im sichtbaren Bereich", columns: ["Übergang", "E / eV", "λ / nm", "Oszillatorstärke f"],
-          rows: additionalVisible.map((transition) => [transition.index + 1, transitionEnergies[transition.index], fmt(1239.8419843320026 / transition.energy, 0), strength(transition.strength)])});
         reportSections.push({title: "UV/Vis-Spektrum", paragraphs: [maximumText(spectrum), data.visibleCoverage(spectrum), spectralNote]});
         const partner = data.partner(m, context.state.molecules, true);
         const paired = [m, ...(partner ? [partner] : [])].sort((a, b) => (a.settings?.configuration || "").localeCompare(b.settings?.configuration || ""));
@@ -693,7 +688,12 @@ globalThis.AccessibilityView = {
           paragraphs: ["Modellvorhersage mit fester Absorbanzskalierung, keiner bestimmten Konzentration oder Schichtdicke zugeordnet."],
           columns: ["Struktur", "Konfiguration", "Geschätzte Lösungsfarbe", "Gewichtete Lichtdurchlässigkeit / %"],
           rows: paired.map((other) => { const result = SolutionColor.estimate(other.spectrum); return [identity(other), other.settings?.configuration || "nicht angegeben", result ? data.color(result.rgb) : "nicht verfügbar: unvollständige oder nicht auswertbare Spektraldaten", result ? ScientificDisplay.percent(100 * result.luminance) : "nicht verfügbar"]; })});
-
+        // Values the tasks ask for come first; transition lists stay collapsed so nobody has to hear them to reach a value.
+        reportSections.push({title: "Stärkste elektronische Übergänge", optional: true, paragraphs: [`Bis zu fünf stärkste Übergänge im Beobachtungsfenster ${fmt(spectrum.energy_ev[0], 1)}–${fmt(spectrum.energy_ev.at(-1), 1)} eV, absteigend nach Oszillatorstärke. Die Oszillatorstärke f beschreibt die berechnete Übergangsstärke; sie ist keine gemessene Absorbanz.`,
+          ...(!transitions.length ? ["Keine Übergänge mit positiver Oszillatorstärke im Beobachtungsfenster."] : [])],
+          columns: ["Übergang", "E / eV", "λ / nm", "Oszillatorstärke f"], rows: transitionRows});
+        if (additionalVisible.length) reportSections.push({title: "Weitere Übergänge im sichtbaren Bereich", optional: true, columns: ["Übergang", "E / eV", "λ / nm", "Oszillatorstärke f"],
+          rows: additionalVisible.map((transition) => [transition.index + 1, transitionEnergies[transition.index], fmt(1239.8419843320026 / transition.energy, 0), strength(transition.strength)])});
       }
       methodSections = step === "spectrum" && spectrum ? [{title: "Methoden der Datenausgabe", optional: true,
         paragraphs: [data.outputMethods[0], ScientificDisplay.note]}] : [];

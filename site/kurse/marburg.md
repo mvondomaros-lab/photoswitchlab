@@ -42,14 +42,13 @@ geforderten Strukturansichten, Energieprofile und Spektren ein. Kennzeichnen Sie
 Modellvorhersagen, wo die Aufgaben es verlangen.
 
 Wenn Sie ohne Abbildungen arbeiten, verwenden Sie die [Protokollvorlage ohne Abbildungen im DOCX-Format](../../src/photoswitchlab/web/static/materials/protokollvorlage-text.docx).
-Die Aufgaben sind dieselben. Statt Abbildungen tragen Sie die zugehörigen Werte in
-Tabellen ein oder geben gespeicherte Ergebnisberichte als Anlage ab.
+Die Aufgaben sind dieselben; Abbildungen und Anlagen sind dort nicht erforderlich.
 
-Speichern Sie die Vorlage und exportierte Abbildungen oder Ergebnisberichte während der Arbeit auf
+Speichern Sie die Vorlage und exportierte Abbildungen während der Arbeit auf
 Ihrem Computer. Ergebnisse in der Webapp gehen beim Serverneustart verloren und
 werden nach 24 Stunden Inaktivität gelöscht.
 
 ## Protokoll besprechen und abgeben
 
 Besprechen Sie das ausgefüllte Protokoll mit Ihrer Betreuung und laden Sie es
-anschließend mit eventuellen Anlagen in [ILIAS](https://ilias.uni-marburg.de/) hoch.
+anschließend in [ILIAS](https://ilias.uni-marburg.de/) hoch.

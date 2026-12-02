@@ -135,14 +135,19 @@ positive. Atom numbers are indices of the stored coordinates, distinct from chem
 ring positions. Old stored sessions without `atom_graph` require recreating structures
 for bond exploration.
 
-`guide.html` retains the graphical exercises. `guide-accessible.html` contains nine
-autonomous, equivalent exercises and is the shared source for both the accessible app
+`guide.html` retains the graphical exercises. `guide-accessible.html` contains the same
+nine exercises without image-based steps and is the shared source for both the accessible app
 and `scripts/build_protocol.py --text`. Both task routes apply course filtering.
 Preserve the graphical tasks and `protokollvorlage.docx` when adjusting the accessible
-workflow. The text protocol requires selected numeric evidence and student
-interpretation, without requiring report or raw-data exports. Required spectral tasks
-use transition energies/strengths, curve maxima, same-energy absorption, descriptive
-color predictions and student interpretation. Both task routes require the same
+workflow. The text protocol requires the same tables and interpretations as the
+visual protocol. Where the visual protocol asks for a figure, the text protocol asks
+for no substitute: no copied path table, no saved reports as attachments. Only task 4
+keeps one atom-pair distance as evidence inside the explanation. Do not add
+transcription-only deliverables to compensate for a figure; listening to and copying
+a table costs far more time than exporting an image. Required spectral tasks use curve
+maxima, same-energy absorption, descriptive color predictions and student
+interpretation; the accessible report lists these first and keeps the transition
+tables collapsed. Both task routes require the same
 quantities and contain no optional deliverables. In both, the group comparison of the
 free derivatives uses one photon energy chosen by the group within the common
 1.5–5.5 eV observation window; the app does not choose or rank them. Build
@@ -153,7 +158,7 @@ generative model is required.
 Run `node --test tests/*.cjs` and `pytest tests/test_accessibility.py` alongside the
 routine checks. Tests cover native mode selection in both directions, restoration of
 actual controls, automatic report/export agreement, pair identity and ambiguity,
-transition filtering, visible weak lines, probes, convergence, validation and autonomous
+transition filtering, visible weak lines, probes, convergence, validation and
 task/protocol consistency. Manual keyboard, screen-reader, zoom and graphical checks
 remain necessary; automated tests do not establish WCAG conformance.
 
@@ -270,7 +275,7 @@ sizes before committing the source and generated SVG together.
 
 ## Updating tasks and the protocol
 
-The graphical task source is `src/photoswitchlab/web/static/guide.html`; the autonomous
+The graphical task source is `src/photoswitchlab/web/static/guide.html`; the
 accessible equivalent is `src/photoswitchlab/web/static/guide-accessible.html`. Each `details.task` has a
 stable ID, a title in `summary`, and required deliverables in a `.protocol-output`
 paragraph. `scripts/build_protocol.py` reads those titles and deliverables and
