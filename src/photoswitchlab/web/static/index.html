@@ -17,7 +17,7 @@ document their own choices.
     <meta name="description" content="$brand_title · $brand_subtitle"/>
     <link rel="icon" type="image/svg+xml" href="static/brand-mark.svg"/>
     <link rel="stylesheet" href="static/header.css?v=8"/>
-    <link rel="stylesheet" href="static/app.css?v=ui-78"/>
+    <link rel="stylesheet" href="static/app.css?v=ui-79"/>
     <script src="static/vendor/ngl.js" defer></script>
     <script src="static/vendor/chart.js" defer></script>
     <script src="static/progress.js?v=ui-36" defer></script>
@@ -25,9 +25,9 @@ document their own choices.
     <script src="static/solution-color.js?v=1" defer></script>
     <script src="static/vendor/chart2music.js?v=1.20.0" defer></script>
     <script src="static/sonification-audio.js?v=1" defer></script>
-    <script src="static/presentation.js?v=5" defer></script>
-    <script src="static/accessibility.js?v=21" defer></script>
-    <script src="static/app.js?v=ui-116" defer></script>
+    <script src="static/presentation.js?v=6" defer></script>
+    <script src="static/accessibility.js?v=22" defer></script>
+    <script src="static/app.js?v=ui-117" defer></script>
 </head>
 <body>
 <a href="#workspace" class="skip">Zum Arbeitsbereich</a>
@@ -61,6 +61,7 @@ document their own choices.
     <div id="alert" class="alert" role="alert" hidden></div>
     <div class="workspace-heading">
         <div>
+            <p id="step-position" class="simple-only step-position"></p>
             <h1 id="step-title" tabindex="-1">Struktur erstellen</h1>
             <p id="step-description">
                 Wählen Sie die cis/trans-Konfiguration sowie Art und Position der
@@ -103,7 +104,7 @@ document their own choices.
                     <select id="accessible-molecule-select" disabled></select>
                 </div>
             </section>
-            <section class="step-panel" data-panel="build">
+            <section class="step-panel" id="panel-build" data-panel="build">
                 <form id="builder">
                     <h2 class="simple-only">Neue Startstruktur erstellen</h2>
                     <fieldset>
@@ -656,6 +657,10 @@ document their own choices.
                 </div>
             </div>
         </section>
+        <nav id="simple-step-nav" class="simple-only step-links" aria-label="Schrittwechsel">
+            <button id="step-previous" class="step-link" type="button" hidden></button>
+            <button id="step-next" class="step-link" type="button" hidden></button>
+        </nav>
         <section id="simple-methods" class="simple-only" aria-label="Methoden und Prüfung"></section>
         <section id="simple-converter" class="simple-only" aria-labelledby="simple-converter-title"><h2 id="simple-converter-title">Einheiten umrechnen</h2></section>
         <section id="simple-tools" class="simple-only" aria-label="Grundlagen"></section>

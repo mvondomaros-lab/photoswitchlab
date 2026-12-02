@@ -16,6 +16,10 @@ globalThis.PresentationLayout = {
       if (after) destination.parentNode.insertBefore(node, destination.nextSibling);
       else destination.append(node);
     }
+    function restoreNode(node) {
+      const marker = origins.get(node);
+      if (marker && marker.nextSibling !== node) marker.parentNode.insertBefore(node, marker.nextSibling);
+    }
     function restore() {
       for (const [node, marker] of origins) if (marker.nextSibling !== node) marker.parentNode.insertBefore(node, marker.nextSibling);
     }
@@ -26,6 +30,9 @@ globalThis.PresentationLayout = {
           $("accessible-results").open = true;
           move($("guide"), $("simple-task-access"));
           move($("job-status"), $("simple-calculation-status"));
+          // Creating comes before choosing: in the first step the structure list follows the builder.
+          if (step === "build") move($("structure-library"), $("panel-build"), true);
+          else restoreNode($("structure-library"));
           // The same chart supports low vision next to its sonification.
           move($("spectrum-plot"), $("simple-spectrum-plot"));
           move($("fundamentals-link"), $("simple-tools"));

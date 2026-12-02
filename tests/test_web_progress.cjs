@@ -1690,13 +1690,17 @@ test("builder disables existing starting structures and updates when settings ch
 test("substituent options carry group names in accessible mode and formulas in graphical mode", () => {
   const app = fs.readFileSync("src/photoswitchlab/web/static/app.js", "utf8");
   const options = ["H", "OMe", "NMe2"].map((value) => ({ value, text: "" }));
+  const labels = [{ htmlFor: "sub-0", textContent: "" }, { htmlFor: "sub-9", textContent: "" }];
   const context = vm.createContext({
-    $: () => ({ querySelectorAll: () => [{ options }] }),
+    labels,
+    $: () => ({ querySelectorAll: (selector) => selector === "label" ? labels : [{ options }] }),
     substituentLabel: (value) => ({ OMe: "OCH₃", NMe2: "N(CH₃)₂" })[value] || value,
   });
   vm.runInContext(app.slice(app.indexOf("const SUBSTITUENT_NAMES"), app.indexOf("const state = {")), context);
   context.labelSubstituentOptions(true);
   assert.deepEqual(options.map((option) => option.text), ["H", "Methoxy (OCH₃)", "Dimethylamino (N(CH₃)₂)"]);
+  assert.deepEqual(labels.map((label) => label.textContent), ["Position 2", "Position 6′"]);
   context.labelSubstituentOptions(false);
   assert.deepEqual(options.map((option) => option.text), ["H", "OCH₃", "N(CH₃)₂"]);
+  assert.deepEqual(labels.map((label) => label.textContent), ["2", "6′"]);
 });

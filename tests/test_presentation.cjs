@@ -98,6 +98,14 @@ test("simplified app uses the original controls in linear DOM order and restores
   const mutations = document.mutations();
   layout.apply(true, "optimize");
   assert.equal(document.mutations(), mutations); // Polling does not reparent focused controls.
+  // Creating comes before choosing: only the first step lists structures after the builder.
+  const libraryParent = $("structure-library").parentNode, libraryNext = $("structure-library").nextSibling;
+  layout.apply(true, "build");
+  assert.equal($("structure-library").previousSibling, $("panel-build"));
+  layout.apply(true, "optimize");
+  assert.equal($("structure-library").parentNode, libraryParent);
+  assert.equal($("structure-library").nextSibling, libraryNext);
+  assert.equal($("simple-step-nav").previousSibling.attributes.class, "results");
   layout.apply(true, "build");
   assert.equal($("active-name").textContent, "Ausgewählte Startstruktur");
   assert.equal($("structure-choice-label").textContent, "Ausgewählte Struktur");

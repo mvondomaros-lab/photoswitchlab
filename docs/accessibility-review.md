@@ -821,10 +821,19 @@ burden.
 - The text protocol contains no tables any more. Every former table row is one line
   with a bold row label and labelled fields; the deliverable lists no longer say
   “Tabelle”. The visual protocol is unchanged.
-- Navigation is not changed yet: the report does not say which controls caused the
-  problem.
+- Navigation: the student works with zoom in the accessible mode, where figures
+  do not help her. She overlooked the step bar at the top and found the lists
+  further down unintuitive. In the accessible mode the three steps are now bordered
+  buttons labelled “Schritt 01 …”, the heading names the position (“Schritt 1 von
+  3”), and buttons after the results lead to the previous and the next step, where
+  the step bar is out of view. This reverses the earlier removal of a next-step
+  button, which rested on the assumption that the step bar is always found. In the
+  first step the structure list follows the builder instead of preceding it, and
+  the substituent lists are labelled “Position 2” … “Position 6′” in body-size text
+  instead of a small grey number. The graphical mode is unchanged.
 
-The accessible mode serves screen-reader use by replacing graphics with text. A
-student with residual vision may be better served by the graphical mode at high
-zoom; this has not been tested with the student.
+Checked in headless Chrome at 640 px width with a created start structure: order
+of builder and structure list, labels, step buttons, and focus on the step heading
+after a step change. Not checked: screen magnifier software, a step with calculated
+results (calculations fail in the local environment), and the student's own view.
 

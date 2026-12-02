@@ -1574,3 +1574,23 @@ body:not(.text-preferred) .sonification, body:not(.text-preferred) #spectrum-son
 .text-preferred #simple-spectrum-plot .spectrum-plot { margin: 0 0 1rem; padding: 0; }
 .atom-contacts { margin: .25rem 0 1rem; padding-left: 1.25rem; }
 .atom-contacts .text-button { text-align: left; white-space: normal; }
+
+/* Accessible layout: step changes as plain buttons, readable when zoomed in. */
+.text-preferred .steps { flex-wrap: wrap; gap: .5rem; padding: .75rem 1.25rem; }
+.text-preferred .step { flex: 1 1 11rem; padding: .7rem 1rem; text-align: left; font-size: 1rem; color: var(--navy); background: white; border: 2px solid #7d8fa3; border-radius: 8px; }
+.text-preferred .step span { display: block; margin: 0 0 .15rem; font-size: .875rem; letter-spacing: 0; color: inherit; }
+.text-preferred .step span::before { content: "Schritt "; }
+.text-preferred .step.active { color: white; background: var(--blue); border-color: var(--blue); }
+.text-preferred .step.active span { color: white; }
+.step-position { margin: 0 0 .25rem; font-weight: 600; color: var(--muted); }
+.text-preferred .step-links { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1.25rem; }
+.step-link { flex: 1 1 16rem; min-height: 48px; padding: .75rem 1rem; font-size: 1rem; font-weight: 600; text-align: left; color: var(--navy); background: white; border: 2px solid var(--blue); border-radius: 8px; cursor: pointer; }
+.step-link:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+#step-next { color: white; background: var(--blue); }
+.text-preferred .rings { grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); }
+.text-preferred .rings legend { font-size: 1rem; font-weight: 600; color: var(--navy); }
+.text-preferred .ring-row label { min-width: 6.5rem; font-size: 1rem; color: var(--navy); }
+.text-preferred .ring-row select { flex: 1; min-height: 44px; }
+.text-preferred #substituent-count { margin-left: 0; font-size: .9375rem; }
+.text-preferred #substituent-count::before { content: "· "; }
+.text-preferred #structure-library { margin-top: 1.25rem; }

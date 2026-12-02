@@ -41,6 +41,11 @@ function labelSubstituentOptions(named) {
       option.text = named && option.value in SUBSTITUENT_NAMES
         ? `${SUBSTITUENT_NAMES[option.value]} (${substituentLabel(option.value)})`
         : substituentLabel(option.value);
+  // A bare number beside a list is easy to lose under magnification.
+  for (const label of $("rings").querySelectorAll("label")) {
+    const index = Number(label.htmlFor.slice(4)), position = `${index % 5 + 2}${index >= 5 ? "′" : ""}`;
+    label.textContent = named ? `Position ${position}` : position;
+  }
 }
 const state = {
   molecules: [],
@@ -535,6 +540,7 @@ function navigate(step) {
     .forEach((panel) => (panel.hidden = panel.dataset.panel !== step));
   $("step-title").textContent = TITLES[step][0];
   $("step-description").textContent = TITLES[step][1];
+  renderStepLinks();
   $("molecular-panel").hidden = step === "spectrum";
   $("spectrum-panel").hidden = step !== "spectrum";
   stopAnimation();
@@ -542,6 +548,19 @@ function navigate(step) {
   state.previewIndex = null;
   renderState();
   $("step-title").focus?.();
+}
+// The accessible layout repeats the step change at the end of each step, where the
+// step bar at the top of the page is out of view.
+function renderStepLinks() {
+  const steps = Object.keys(TITLES), index = steps.indexOf(state.step);
+  $("step-position").textContent = `Schritt ${index + 1} von ${steps.length}`;
+  for (const [id, offset, word] of [["step-previous", -1, "Zurück zu"], ["step-next", 1, "Weiter zu"]]) {
+    const target = steps[index + offset];
+    $(id).hidden = !target;
+    if (!target) continue;
+    $(id).textContent = `${word} Schritt ${String(index + offset + 1).padStart(2, "0")}: ${TITLES[target][0]}`;
+    $(id).onclick = () => navigate(target);
+  }
 }
 async function refresh(selected, finishCalculation = false) {
   const data = await api("session");
@@ -1664,6 +1683,7 @@ globalThis.AccessibilityView?.initialize({
   },
 });
 labelSubstituentOptions(globalThis.AccessibilityView?.prefersText);
+renderStepLinks();
 boot();
 // Optional browser-native agent interface; uses the same actions as the UI.
 if (document.modelContext?.registerTool) {
