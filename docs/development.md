@@ -66,11 +66,11 @@ required. Substituents and atom/bond tools each use one disclosure. Supporting 2
 formulas retain alternative text, and this mode avoids initializing WebGL. The website
 puts compact navigation in the reading flow and omits the duplicate outline.
 
-`accessibility.js` builds a compact report directly from saved calculation results. The
-optional HTML download renders the same report sections; there is no separate
+`accessibility.js` builds a compact report directly from saved calculation results. It is
+shown on the page only: there is no report download and no separate
 remembered-observation collection or capture/remove/clear workflow. Reports show the
 selected result, its chemical source identity and status, and only contextually related
-comparisons. Technical IDs never appear in student-facing app text or HTML reports,
+comparisons. Technical IDs never appear in student-facing app text,
 including optional data. Name collisions use human calculation numbers. Internal state
 and explicit machine-data exports retain IDs. Geometry comparisons use stored parent
 links. A cis/trans pair requires explicit valid substitution settings, converged minima,
@@ -142,7 +142,7 @@ Preserve the graphical tasks and `protokollvorlage.docx` when adjusting the acce
 workflow. The text protocol requires the same values and interpretations as the
 visual protocol but contains no tables: `table()` writes one labelled line per row,
 which reflows under magnification and needs no table navigation. Where the visual protocol asks for a figure, the text protocol asks
-for no substitute: no copied path table, no saved reports as attachments. Only task 4
+for no substitute: no copied path table and no attachments. Only task 4
 keeps one atom-pair distance as evidence inside the explanation. Do not add
 transcription-only deliverables to compensate for a figure; listening to and copying
 a table costs far more time than exporting an image. Required spectral tasks use curve
@@ -158,7 +158,7 @@ generative model is required.
 
 Run `node --test tests/*.cjs` and `pytest tests/test_accessibility.py` alongside the
 routine checks. Tests cover native mode selection in both directions, restoration of
-actual controls, automatic report/export agreement, pair identity and ambiguity,
+actual controls, the in-page report, pair identity and ambiguity,
 transition filtering, visible weak lines, probes, convergence, validation and
 task/protocol consistency. Manual keyboard, screen-reader, zoom and graphical checks
 remain necessary; automated tests do not establish WCAG conformance.

@@ -1552,7 +1552,6 @@ select {
 #result-report-content h3 { margin-bottom: .5rem; font-size: 1.05rem; }
 #result-report-content section:first-child { margin-top: 0; }
 #result-report-content th, #result-report-content td { overflow-wrap: anywhere; }
-#data-report { margin-block: 1rem; }
 @media (max-width: 720px) { .header-actions { flex-wrap: wrap; } }
 
 #guide-feedback { padding-block: .5rem; }

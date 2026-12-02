@@ -167,7 +167,7 @@ test("identical result renders cause no text mutations or live announcements", (
   assert.equal(lab.node("accessible-status").textContent, "");
 });
 
-test("automatic in-app result and optional export share one escaped report model", () => {
+test("the in-app result escapes structure names and offers no report file", () => {
   const lab = accessibleLab("?text=1");
   lab.view.render();
   const displayed = lab.node("result-report-content").innerHTML;
@@ -175,13 +175,8 @@ test("automatic in-app result and optional export share one escaped report model
   assert.ok(!displayed.includes("<script>"));
   assert.ok(displayed.includes("Stärkste elektronische Übergänge"));
   assert.ok(displayed.includes("Zugehöriges cis/trans-Paar"));
-  lab.node("data-report").onclick();
-  assert.equal(lab.exported().filename, "result-Spektrum.html"); // Reports of different steps keep distinct names.
-  assert.equal(lab.node("accessible-status").textContent, "Ergebnisbericht gespeichert: result-Spektrum.html");
-  assert.match(lab.exported().content, /<p>Erstellt am [^<]+\.<\/p>/);
-  assert.ok(lab.exported().content.replaceAll(' tabindex="0"', "").includes(displayed));
-  assert.ok(!lab.exported().content.includes("Beobachtung 1"));
-  assert.ok(!lab.exported().content.includes("Vollständige Spektraldaten"));
+  assert.equal(lab.exported(), undefined);
+  assert.ok(!fs.readFileSync("src/photoswitchlab/web/static/index.html", "utf8").includes("Ergebnisbericht"));
   const source = fs.readFileSync("src/photoswitchlab/web/static/accessibility.js", "utf8");
   assert.ok(!source.includes("remember-observation"));
   assert.ok(!source.includes("observations"));
@@ -195,18 +190,14 @@ test("shared-energy probe immediately compares both configurations without captu
   lab.node("curve-query").onclick();
   const displayed = lab.node("curve-value").innerHTML;
   for (const text of ["1,5 eV", "cis", "trans", "0,3", "0,6"]) assert.ok(displayed.includes(text), text);
-  lab.node("data-report").onclick();
-  assert.ok(lab.exported().content.replaceAll(' tabindex="0"', "").includes(displayed));
-  assert.ok(!lab.exported().content.includes("Diederwinkel"));
   // A later query replaces the current value instead of building a mental queue.
   lab.node("curve-energy").value = "1,8";
   lab.node("curve-query").onclick();
-  lab.node("data-report").onclick();
-  assert.ok(lab.exported().content.includes("1,8 eV"));
-  assert.ok(!lab.exported().content.includes("1,5 eV ("));
+  assert.ok(lab.node("curve-value").innerHTML.includes("1,8 eV"));
+  assert.ok(!lab.node("curve-value").innerHTML.includes("1,5 eV ("));
 });
 
-test("invalid and out-of-range probes show clear messages and do not export stale values", () => {
+test("invalid and out-of-range probes show clear messages and do not keep stale values", () => {
   const lab = accessibleLab();
   lab.view.render();
   lab.node("curve-energy").value = "1,8";
@@ -215,8 +206,7 @@ test("invalid and out-of-range probes show clear messages and do not export stal
     lab.node("curve-energy").value = value;
     lab.node("curve-query").onclick();
     assert.ok(lab.node("curve-value").innerHTML.includes(expected));
-    lab.node("data-report").onclick();
-    assert.ok(!lab.exported().content.includes("1,8 eV ("));
+    assert.ok(!lab.node("curve-value").innerHTML.includes("1,8 eV ("));
   }
 });
 
@@ -244,9 +234,6 @@ test("paired spectra retain source-specific coverage warnings and explain unavai
   probe = lab.node("curve-value").innerHTML;
   assert.ok(probe.includes("cis-Azobenzol · Minimumstruktur: Bei 3,5 eV ist kein Kurvenwert verfügbar"));
   assert.ok(probe.includes("1</td>")); // trans remains available despite incomplete high-edge coverage.
-  lab.node("data-report").onclick();
-  assert.ok(lab.exported().content.replaceAll(' tabindex="0"', "").includes(probe));
-  assert.ok(lab.exported().content.includes("trans-Azobenzol · Minimumstruktur: Am oberen Rand"));
 });
 
 test("color is a descriptive primary result without a distance metric and tables keep one visible title plus an accessible caption", () => {
@@ -256,12 +243,8 @@ test("color is a descriptive primary result without a distance metric and tables
   assert.ok(main.includes("<h3>Farbvorhersage</h3>"));
   assert.ok(main.includes("Geschätzte Lösungsfarbe") && main.includes("Lichtdurchlässigkeit"));
   assert.ok(!main.includes("Farbabstand") && !main.includes("CIE76"));
-  lab.node("data-report").onclick();
-  const exported = lab.exported().content;
-  assert.ok(exported.includes("<section><h3>Farbvorhersage</h3>"));
-  assert.ok(!exported.includes("Freiwillige"));
-  assert.ok(exported.includes('<div class="table-scroll" tabindex="0" role="region"')); // Standalone exports have no resize observer.
-  assert.ok(exported.includes(".sr-only{position:absolute"));
+  assert.ok(main.includes("<section><h3>Farbvorhersage</h3>"));
+  assert.ok(!main.includes("Freiwillige"));
   const body = data.reportBody([{title: "Testtabelle", columns: ["Struktur", "Wert"], rows: [["cis", "1"]]}]);
   assert.equal((body.match(/<h3>Testtabelle<\/h3>/g) || []).length, 1);
   assert.ok(body.includes('<caption class="sr-only">Testtabelle</caption>'));
@@ -331,12 +314,10 @@ test("reports follow the selected saved structure and preserve convergence and t
   const direction = lab.molecule.settings.configuration === "trans" ? "trans → cis" : "cis → trans";
   assert.ok(lab.node("result-report-content").innerHTML.includes(`ΔE‡ in Richtung ${direction}: 1 eV (96,5 kJ/mol)`));
   lab.select({...lab.molecule, id: "different", name: "Andere Struktur", kind: "minimum", ts_search: null});
-  lab.node("data-report").onclick();
-  assert.ok(lab.exported().content.includes("Andere Struktur"));
-  assert.ok(!lab.exported().content.includes("230"));
+  assert.ok(lab.node("result-report-content").innerHTML.includes("Andere Struktur"));
+  assert.ok(!lab.node("result-report-content").innerHTML.includes("230"));
   lab.select(null);
   assert.equal(lab.node("accessible-results").hidden, true);
-  assert.equal(lab.node("data-report").disabled, true);
 });
 
 test("inline structure selection calls the shared selection action without opening a dialog", () => {
@@ -376,7 +357,7 @@ test("curve overview treats plateaus, clipped boundaries, flat curves and partia
   assert.equal(data.curveOverview({energy_ev: [2, 3], absorption: [0, -1]}), null);
 });
 
-test("curve queries and the saved report reach weak maxima without a full spectral data listing", () => {
+test("curve queries reach weak maxima without a full spectral data listing", () => {
   const energy_ev = Array.from({length: 41}, (_value, i) => Number((1.4 + i * 0.1).toFixed(1)));
   const absorption = energy_ev.map(() => 0);
   [3, 5, 7, 9, 11, 21, 25, 29].forEach((index, i) => { absorption[index] = (i + 1) / 10; });
@@ -386,8 +367,7 @@ test("curve queries and the saved report reach weak maxima without a full spectr
   lab.view.render();
   lab.node("curve-energy").value = "1,7";
   lab.node("curve-query").onclick();
-  lab.node("data-report").onclick();
-  assert.ok(lab.exported().content.includes("1,7 eV"));
+  assert.ok(lab.node("curve-value").innerHTML.includes("1,7 eV"));
 });
 
 test("unit conversion accepts comma or dot consistently in all fields and rejects invalid wavelengths", () => {
@@ -537,11 +517,9 @@ test("human reports and collision labels contain chemical names and calculation 
   assert.deepEqual(Array.from(groups, (group) => group.children.length), [2, 1]);
   const options = groups.flatMap((group) => group.children).map((option) => option.text).join(" ");
   assert.ok(options.includes("Berechnung 1") && options.includes("Berechnung 2"));
-  lab.node("data-report").onclick();
   for (const molecule of lab.state.molecules) {
-    for (const output of [options, lab.node("result-report-content").innerHTML, lab.exported().content]) assert.ok(!output.includes(molecule.id));
+    for (const output of [options, lab.node("result-report-content").innerHTML]) assert.ok(!output.includes(molecule.id));
   }
-  assert.ok(!lab.exported().content.includes("Gespeicherte Kennung"));
   lab.node("data-json").onclick();
   assert.ok(lab.exported().content.includes(lab.molecule.id)); // Deliberately chosen machine data retains provenance.
 });

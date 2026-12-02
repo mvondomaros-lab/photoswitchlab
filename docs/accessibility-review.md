@@ -837,3 +837,11 @@ of builder and structure list, labels, step buttons, and focus on the step headi
 after a step change. Not checked: screen magnifier software, a step with calculated
 results (calculations fail in the local environment), and the student's own view.
 
+## Report download removed
+
+The HTML report download of the accessible mode is removed at the instructor's
+request. After the substitute deliverables were dropped, no task or protocol field
+asked for it; it copied the result section of the page into a file and added one
+more control to pass under magnification. The result section itself, the absorption
+query and the CSV/JSON raw-data export of the graphical mode are unchanged.
+

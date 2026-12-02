@@ -89,7 +89,7 @@ test("simplified app uses the original controls in linear DOM order and restores
   assert.equal($("accessible-results-summary").hidden, true);
   assert.equal($("accessible-results").open, true);
   const order = document.nodes().filter((node) => node.id).map((node) => node.id);
-  for (const [before, after] of [["guide", "structure-library"], ["optimize", "job-status"], ["job-status", "accessible-current"], ["accessible-current", "data-report"], ["data-report", "atom-explorer"], ["atom-explorer", "method-optimize"], ["convert-nm", "fundamentals-link"]]) assert.ok(order.indexOf(before) < order.indexOf(after), `${before} precedes ${after}`);
+  for (const [before, after] of [["guide", "structure-library"], ["optimize", "job-status"], ["job-status", "accessible-current"], ["accessible-current", "atom-explorer"], ["atom-explorer", "method-optimize"], ["convert-nm", "fundamentals-link"]]) assert.ok(order.indexOf(before) < order.indexOf(after), `${before} precedes ${after}`);
   assert.equal($("converter-content").parentNode.id, "simple-converter");
   assert.equal($("convert-ev").parentNode.parentNode.parentNode.id, "converter-content");
   assert.equal($("simple-tools").tagName, "section");

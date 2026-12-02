@@ -272,17 +272,14 @@ globalThis.AccessibleData = {
     const a = this.lab(first), b = this.lab(second);
     return a && b ? Math.hypot(...a.map((v, i) => v - b[i])) : null;
   },
-  reportBody(sections, focusTables = false) {
+  reportBody(sections) {
     const escape = (value) => String(value ?? "").replace(/[&<>"']/g, (c) => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"})[c]);
     return sections.map(({title, paragraphs = [], rows = [], columns, optional = false}) => {
       const body =
       paragraphs.map((p) => `<p>${ScientificDisplay.html(p)}</p>`).join("") +
-      (rows.length ? `<div class="table-scroll"${focusTables ? ' tabindex="0"' : ""} role="region" aria-label="${escape(ScientificDisplay.spoken(title))}"><table><caption class="sr-only">${escape(ScientificDisplay.spoken(title))}</caption><thead><tr>${(columns || ["Größe oder Angabe", "Wert"]).map((label) => `<th scope="col">${escape(label)}</th>`).join("")}</tr></thead><tbody>` + rows.map((row) => `<tr>${row.map((value, index) => index ? `<td>${ScientificDisplay.html(value)}</td>` : `<th scope="row">${ScientificDisplay.html(value)}</th>`).join("")}</tr>`).join("") + "</tbody></table></div>" : "");
+      (rows.length ? `<div class="table-scroll" role="region" aria-label="${escape(ScientificDisplay.spoken(title))}"><table><caption class="sr-only">${escape(ScientificDisplay.spoken(title))}</caption><thead><tr>${(columns || ["Größe oder Angabe", "Wert"]).map((label) => `<th scope="col">${escape(label)}</th>`).join("")}</tr></thead><tbody>` + rows.map((row) => `<tr>${row.map((value, index) => index ? `<td>${ScientificDisplay.html(value)}</td>` : `<th scope="row">${ScientificDisplay.html(value)}</th>`).join("")}</tr>`).join("") + "</tbody></table></div>" : "");
       return optional ? `<details><summary>${ScientificDisplay.html(title)}</summary>${body}</details>` : `<section><h3>${ScientificDisplay.html(title)}</h3>${body}</section>`;
     }).join("");
-  },
-  report(sections, created) {
-    return `<!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PhotoSwitchLab Ergebnisbericht</title><style>body{font:1rem/1.6 system-ui,sans-serif;max-width:90ch;margin:2rem auto;padding:0 1rem;color:#192d43;background:white}h1,h2,h3{line-height:1.3}section{margin:2rem 0}.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}.table-scroll{overflow-x:auto}table{border-collapse:collapse;width:100%}caption{text-align:left;font-weight:600}th,td{border:1px solid #b8c4d0;padding:.5rem;text-align:left;overflow-wrap:anywhere}thead{background:#edf2f7}@media(max-width:400px){th,td{padding:.3rem}}@media print{body{max-width:none;margin:0}}</style><main><h1>PhotoSwitchLab Ergebnisbericht</h1>${created ? `<p>Erstellt am ${created.toLocaleString("de-DE", {dateStyle: "long", timeStyle: "short"})}.</p>` : ""}<p>Aktuelle Rechenergebnisse und zugehörige Vergleiche. Wissenschaftliche Deutungen ergänzen Sie selbst im Protokoll.</p>${this.reportBody(sections, true)}</main></html>`;
   },
   csv(rows) {
     return rows.map((row) => row.map((value) => {
@@ -328,7 +325,7 @@ globalThis.AccessibilityView = {
     preference.onchange = graphicPreference.onchange = changePreference;
     let moleculeKey = null, graphKey = null, pointIndex = null, points = [], path = false;
     let positions = [], graph = [], csvRows = [], tableSignature = "", selectorSignature = "";
-    let curveQuery = null, contactSignature = "", measurementSelected = false, reportSections = [], querySections = [], measurementSections = [], methodSections = [];
+    let curveQuery = null, contactSignature = "", measurementSelected = false, reportSections = [];
     let colorComparisonRecord = null;
     const rendered = new Map();
     const updateTableFocus = () => {
@@ -425,8 +422,6 @@ globalThis.AccessibilityView = {
       setText("atom-distance", distance);
       setText("contact-distance", measurementSelected ? distance : "");
       setText("atom-angle", graph.length ? `Winkel ${[first, second, third].map(label).join(" – ")}: ${fmt(data.angle(positions, first, second, third), 1)} °.` : "");
-      measurementSections = measurementSelected ? [{title: "Ausgewählter Atomabstand", paragraphs: [$("accessible-spectrum-geometry").textContent, distance,
-        ...(!this.prefersText ? [$("atom-angle").textContent] : [])]}] : [];
     };
     // Optimizations keep the atom order, so a pair can be measured in the start structure
     // and in the structures derived from it.
@@ -457,7 +452,6 @@ globalThis.AccessibilityView = {
     $("accessible-molecule-select").onchange = () => context.selectMolecule?.($("accessible-molecule-select").value);
     function updateQuery() {
       const m = context.current();
-      querySections = [];
       if (!curveQuery) { display("curve-value", []); return; }
       const energy = curveQuery.energy;
       if (energy == null) {
@@ -474,7 +468,6 @@ globalThis.AccessibilityView = {
         paragraphs: ["Werte der verbreiterten Spektren bei derselben Energie.", ...unavailable, ...(!partner ? ["Kein eindeutig zuordenbares cis/trans-Paar mit abgeschlossenen Minimumsuchen und Spektren gespeichert."] : [])],
         columns: ["Struktur", "Konfiguration", "Relative Absorption"], rows: values.some((value) => value != null)
           ? partners.map((other, index) => [recordLabel(other), other.settings?.configuration || "nicht angegeben", displayedValues[index]]) : []}];
-      if (values.some((value) => value != null)) querySections = sections;
       display("curve-value", sections);
     }
     $("curve-query").onclick = () => {
@@ -483,14 +476,6 @@ globalThis.AccessibilityView = {
     };
     $("curve-energy").onkeydown = (event) => {
       if (event.key === "Enter") { event.preventDefault(); $("curve-query").onclick(); }
-    };
-    $("data-report").onclick = () => {
-      this.render();
-      if (!reportSections.length) return;
-      const step = {build: "Struktur", optimize: "Optimierung", spectrum: "Spektrum"}[context.state.step] || context.state.step;
-      const name = context.filename("html").replace(/\.html$/, `-${step}.html`);
-      context.download(data.report([...reportSections, ...querySections, ...measurementSections, ...methodSections], new Date()), name, "text/html;charset=utf-8");
-      this.announce(`Ergebnisbericht gespeichert: ${name}`);
     };
     $("data-json").onclick = () => context.download(JSON.stringify({molecule: context.current(), displayed_record: points[pointIndex] || null,
       optimization_records: context.records(), color_comparison: colorComparisonRecord}, null, 2), context.filename("json"), "application/json");
@@ -523,10 +508,9 @@ globalThis.AccessibilityView = {
       $("accessible-molecule-select").value = m?.id || "";
       $("accessible-molecule-select").disabled = context.state.busy || !choices.length;
       $("accessible-results").hidden = !m;
-      $("data-report").disabled = !m;
       if (!m) {
         $("simple-structure-figure").hidden = true;
-        reportSections = querySections = measurementSections = methodSections = [];
+        reportSections = [];
         csvRows = [];
         moleculeKey = graphKey = null;
         contactSignature = "";
@@ -698,8 +682,6 @@ globalThis.AccessibilityView = {
         if (additionalVisible.length) reportSections.push({title: "Weitere Übergänge im sichtbaren Bereich", optional: true, columns: ["Übergang", "E / eV", "λ / nm", "Oszillatorstärke f"],
           rows: additionalVisible.map((transition) => [transition.index + 1, transitionEnergies[transition.index], fmt(1239.8419843320026 / transition.energy, 0), strength(transition.strength)])});
       }
-      methodSections = step === "spectrum" && spectrum ? [{title: "Methoden der Datenausgabe", optional: true,
-        paragraphs: [data.outputMethods[0], ScientificDisplay.note]}] : [];
       display("result-report-content", reportSections);
       updateQuery();
       this.reportSections = reportSections;
