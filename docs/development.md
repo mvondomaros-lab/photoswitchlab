@@ -149,9 +149,10 @@ a table costs far more time than exporting an image. Required spectral tasks use
 maxima, same-energy absorption, descriptive color predictions and student
 interpretation; the accessible report lists these first and keeps the transition
 tables collapsed. Both task routes require the same
-quantities and contain no optional deliverables. In both, the group comparison of the
-free derivatives uses one photon energy chosen by the group within the common
-1.5–5.5 eV observation window; the app does not choose or rank them. Build
+quantities and contain no optional deliverables. In both, the group compares the free
+derivatives by the smallest absorption-maximum energy and by the strongest predicted
+cis/trans color difference, judged jointly from the predicted colors and weighted
+transmission; the app does not choose or rank them. Build
 the protocol using the document-authoring runtime and render and inspect every page.
 Both protocol downloads are available in the Marburg course. No voice service or
 generative model is required.

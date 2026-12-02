@@ -117,8 +117,9 @@ def test_autonomous_accessible_tasks_are_shared_with_text_protocol_and_course_fi
     assert "cis-Startstruktur – Elektronische Energie / eV: [Wert];" in document_text
     assert document_text.count("Farbvorhersage: [Farbe]") == 10
     assert document_text.count("Lichtdurchlässigkeit / %: [Wert]") == 4
-    assert "Kleinstes Emax – Positionen und Substituenten: [Auswahl]" in document_text
-    assert "relative Absorption cis und trans" in document_text
+    assert "Kleinstes Emax – Derivat (Positionen und Substituenten):" in document_text
+    assert "Farbvorhersage cis: [Farbe]; Farbvorhersage trans: [Farbe]" in document_text
+    assert "Photonenenergie" not in document_text
     with TestClient(create_app(course="marburg")) as client:
         course_response = client.get("/static/guide-accessible.html")
     assert course_response.status_code == 200

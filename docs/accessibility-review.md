@@ -845,3 +845,19 @@ asked for it; it copied the result section of the page into a file and added one
 more control to pass under magnification. The result section itself, the absorption
 query and the CSV/JSON raw-data export of the graphical mode are unchanged.
 
+## Group records of task 9
+
+Many sighted students did not know what to enter in the last protocol table. Its
+second record asked for the largest cis/trans difference of relative absorption at a
+group-chosen photon energy; one cell had to hold three values, and the graphical
+spectrum offers these values only in the collapsed text section. At the instructor's
+request the second record is again the strongest predicted color difference between
+cis and trans, as before the accessibility revision, in both task routes. The group
+judges it jointly from the predicted colors and the weighted transmission, which
+both modes state. The protocol has one table per record with one field per value
+(derivative, configuration and Emax; derivative and both predicted colors). The
+fourth aim of the free derivative names the color difference again. The earlier
+objection that a mixed group cannot agree on a visually judged result is accepted:
+the comparison is a group decision. Neither protocol was rendered; the visual
+protocol gained one table on its last page.
+

@@ -367,17 +367,28 @@ def build(text_based=False):
         "Prüfung der Vermutung: [Stützt das Ergebnis Ihre Vermutung, widerspricht es ihr "
         "oder ist keine eindeutige Aussage möglich?]"
     )
+    # One table per record: each requested value has its own field.
     table(
-        ["Gruppenrekord", "Positionen und Substituenten", "Wert"],
+        ["Gruppenrekord", "Derivat (Positionen und Substituenten)", "Konfiguration", "Emax / eV"],
+        [["Kleinstes Emax", "[Positionen und Substituenten]", "[cis oder trans]", "[Wert]"]],
+        [3.6, 6.4, 3.5, 3.5],
+    )
+    table(
         [
-            ["Kleinstes Emax", "[Auswahl]", "[Emax und Konfiguration]"],
-            [
-                "Größter Unterschied zwischen cis und trans",
-                "[Auswahl]",
-                "[gewählte Photonenenergie, relative Absorption cis und trans]",
-            ],
+            "Gruppenrekord",
+            "Derivat (Positionen und Substituenten)",
+            "Farbvorhersage cis",
+            "Farbvorhersage trans",
         ],
-        [5, 5.5, 6.5],
+        [
+            [
+                "Stärkster Farbunterschied zwischen cis und trans",
+                "[Positionen und Substituenten]",
+                "[Farbe]",
+                "[Farbe]",
+            ]
+        ],
+        [3.6, 6.4, 3.5, 3.5],
     )
     if text_based:
         # Keep the final task and its compact results table on the same page.
