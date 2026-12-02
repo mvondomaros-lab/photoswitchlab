@@ -134,6 +134,23 @@ def build(text_based=False):
             para.paragraph_format.keep_with_next = index < len(items) - 1
 
     def table(headers, rows, widths):
+        if text_based:
+            # One labelled line per row: text reflows under magnification and reads
+            # in order with a screen reader, without table navigation.
+            for row in rows:
+                para = doc.add_paragraph()
+                formatted_text(para, row[0] + " – ")
+                for run in para.runs:
+                    run.font.bold = True
+                start = len(para.runs)
+                formatted_text(
+                    para,
+                    "; ".join(f"{name}: {value}" for name, value in zip(headers[1:], row[1:])),
+                )
+                for run in para.runs[start:]:
+                    run.font.color.rgb = RGBColor.from_string("586B80")
+            p("")
+            return
         t = doc.add_table(rows=1, cols=len(headers))
         t.autofit = False
         for col, width in zip(t.columns, widths):

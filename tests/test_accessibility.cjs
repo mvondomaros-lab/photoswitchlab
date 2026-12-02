@@ -324,6 +324,12 @@ test("reports follow the selected saved structure and preserve convergence and t
   lab.view.render();
   const report = lab.node("result-report-content").innerHTML;
   for (const text of ["Verbindung zwischen cis und trans bestätigt</th><td>nein", "Betrag über 20 cm⁻¹</th><td>1", "230", "Verbindung nicht bestätigt"]) assert.ok(report.includes(text), text);
+  assert.ok(!report.includes("Elektronische Energiebarriere")); // Stated only for a converged transition structure.
+  lab.molecule.converged = true;
+  lab.molecule.ts_search.barrier_ev = 1;
+  lab.view.render();
+  const direction = lab.molecule.settings.configuration === "trans" ? "trans → cis" : "cis → trans";
+  assert.ok(lab.node("result-report-content").innerHTML.includes(`ΔE‡ in Richtung ${direction}: 1 eV (96,5 kJ/mol)`));
   lab.select({...lab.molecule, id: "different", name: "Andere Struktur", kind: "minimum", ts_search: null});
   lab.node("data-report").onclick();
   assert.ok(lab.exported().content.includes("Andere Struktur"));

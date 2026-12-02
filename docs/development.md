@@ -139,8 +139,9 @@ for bond exploration.
 nine exercises without image-based steps and is the shared source for both the accessible app
 and `scripts/build_protocol.py --text`. Both task routes apply course filtering.
 Preserve the graphical tasks and `protokollvorlage.docx` when adjusting the accessible
-workflow. The text protocol requires the same tables and interpretations as the
-visual protocol. Where the visual protocol asks for a figure, the text protocol asks
+workflow. The text protocol requires the same values and interpretations as the
+visual protocol but contains no tables: `table()` writes one labelled line per row,
+which reflows under magnification and needs no table navigation. Where the visual protocol asks for a figure, the text protocol asks
 for no substitute: no copied path table, no saved reports as attachments. Only task 4
 keeps one atom-pair distance as evidence inside the explanation. Do not add
 transcription-only deliverables to compensate for a figure; listening to and copying

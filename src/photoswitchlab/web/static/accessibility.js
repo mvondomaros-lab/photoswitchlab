@@ -582,7 +582,10 @@ globalThis.AccessibilityView = {
         if (preview) reportSections.push({title: "Ausgewählte Zwischenstruktur", paragraphs: [`ΔE zur ersten gespeicherten ${path ? "Pfadstruktur" : "Suchstruktur"}: ${ScientificDisplay.significant(selected.energy_ev - points[0].energy_ev, 3)} eV.`]});
       }
       if (m.ts_search && step === "optimize") {
-        const ts = m.ts_search;
+        const ts = m.ts_search, from = m.settings?.configuration, to = from === "trans" ? "cis" : from === "cis" ? "trans" : null;
+        // The graphical result states this barrier next to the energy profile.
+        if (m.converged && Number.isFinite(ts.barrier_ev)) reportSections.splice(1, 0, {title: "Elektronische Energiebarriere",
+          paragraphs: [`ΔE‡${to ? ` in Richtung ${from} → ${to}` : ""}: ${ScientificDisplay.significant(ts.barrier_ev, 3)} eV (${ScientificDisplay.significant(ts.barrier_ev * kjPerEv, 3)} kJ/mol), bezogen auf die Minimumstruktur, von der die Suche ausging.`]});
         reportSections.push({title: "Prüfung der Übergangsstruktur", paragraphs: [ts.failure_reason,
           ...(ts.connectivity?.verified === true && ts.connectivity.endpoint_conformers_match === false ? ["Die erhaltenen Minimumstrukturen unterscheiden sich in der Orientierung der Ringe oder Substituenten von den Endstrukturen des dargestellten Reaktionspfads."] : [])].filter(Boolean), rows: [
           ["Optimierung abgeschlossen", m.converged === true ? "ja" : "nein"],

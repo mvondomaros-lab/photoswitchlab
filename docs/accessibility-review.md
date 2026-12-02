@@ -803,3 +803,28 @@ breaks. 92 JavaScript tests and the accessibility, teaching-material, site and b
 Python tests passed. `tests/test_web.py::test_live_optimization_records` fails in the
 local environment with and without these changes (calculation worker exits with code
 -6). No screen-reader test was performed.
+
+## Feedback from a student with residual vision
+
+A student with residual vision worked in the accessible mode and reported three
+problems: ΔE values present in the graphical mode could not be found, navigation
+with tabs and dropdowns was unintuitive, and the tables of the protocol were a
+burden.
+
+- Missing value: the graphical mode states the electronic energy barrier ΔE‡ below
+  the energy profile, and the accessible mode hides that panel. The accessible
+  report now has a short section with ΔE‡ in eV and kJ/mol, its direction and its
+  reference structure, directly after the structure header. An audit of the other
+  graphical values (energy, dihedral, ring distance, Emax, color, transmission,
+  validation) found them in the accessible report. Still graphical only: the energy
+  profile chart with ΔE of every path structure.
+- The text protocol contains no tables any more. Every former table row is one line
+  with a bold row label and labelled fields; the deliverable lists no longer say
+  “Tabelle”. The visual protocol is unchanged.
+- Navigation is not changed yet: the report does not say which controls caused the
+  problem.
+
+The accessible mode serves screen-reader use by replacing graphics with text. A
+student with residual vision may be better served by the graphical mode at high
+zoom; this has not been tested with the student.
+

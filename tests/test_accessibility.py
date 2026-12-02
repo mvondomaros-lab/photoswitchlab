@@ -43,7 +43,10 @@ def test_both_protocols_available_in_course_with_same_task_headings():
                 if p.find("w:pPr/w:pStyle[@w:val='Heading2']", ns) is not None
             ]
         )
-        assert tree.findall(".//w:tblHeader", ns)
+        # Only the visual protocol has tables; they repeat their header row.
+        assert bool(tree.findall(".//w:tblHeader", ns)) == (
+            filename == "protokollvorlage.docx"
+        )
         with TestClient(create_app(course="marburg")) as client:
             assert client.get(f"/static/materials/{filename}").status_code == 200
         with TestClient(create_app()) as client:
@@ -109,13 +112,13 @@ def test_autonomous_accessible_tasks_are_shared_with_text_protocol_and_course_fi
             assert "Farb" in task
     assert "Pflichtabgaben" not in source
     assert "Farbabstand" not in source
-    table_text = " ".join(
-        "".join(table.itertext()) for table in tree.findall(".//w:tbl", ns)
-    )
-    assert table_text.count("Farbvorhersage") == 3
-    assert table_text.count("Lichtdurchlässigkeit") == 2
-    assert "Gruppenrekord" in table_text
-    assert "relative Absorption cis und trans" in table_text
+    # The text protocol uses labelled lines; tables are slow under magnification.
+    assert not tree.findall(".//w:tbl", ns)
+    assert "cis-Startstruktur – Elektronische Energie / eV: [Wert];" in document_text
+    assert document_text.count("Farbvorhersage: [Farbe]") == 10
+    assert document_text.count("Lichtdurchlässigkeit / %: [Wert]") == 4
+    assert "Kleinstes Emax – Positionen und Substituenten: [Auswahl]" in document_text
+    assert "relative Absorption cis und trans" in document_text
     with TestClient(create_app(course="marburg")) as client:
         course_response = client.get("/static/guide-accessible.html")
     assert course_response.status_code == 200
