@@ -861,3 +861,40 @@ objection that a mixed group cannot agree on a visually judged result is accepte
 the comparison is a group decision. Neither protocol was rendered; the visual
 protocol gained one table on its last page.
 
+## Less to listen to in the accessible results
+
+The accessible result section was written as a text copy of the graphical panel:
+every result began with formula, atom count, method name and step count, repeated
+its values in a five-column table, and named each table three times (heading,
+caption, region label). Read linearly by a screen reader, the requested value came
+late and twice.
+
+- Values first: below the structure name the optimization step lists electronic
+  energy, dihedral and ring distance, one per line. The spectrum step lists, per
+  configuration, Emax, predicted color and weighted transmission in one sentence.
+- Lists instead of tables: `reportBody` renders every row as one list item, built
+  from the row label and "label|unit" columns. The related structures, the
+  transition-structure checks, the transitions, the absorption query and the key
+  values of the reaction path are lists. The accessible mode contains no table.
+- One closed section "Weitere Angaben" collects what no task needs: formula and
+  atom count (outside the first step), step count and energy change of a search,
+  both azo angles, the observation window. Method names appear only in the method
+  section. "Optimierung abgeschlossen" is no longer stated for a minimum structure;
+  an unfinished optimization and a start structure are still marked.
+- Limits appear only when they apply: incomplete coverage at the upper edge, a
+  visible range that is not fully covered, a maximum at the edge, different windows
+  of the two configurations. The model caveat follows the color values.
+- The selected structure is not repeated among the related structures; a single
+  spectrum no longer states that its cis/trans partner is missing.
+- Spoken form: labels use commas instead of middle dots, "Diederwinkel" instead of
+  the bond pattern, units after the value. The moved spectrum chart keeps its image
+  description but not its color legend and image export. The structure image has
+  one description instead of alt text plus caption.
+
+Checked in headless Chrome with real GFN1-xTB and INDO/S–CIS results for cis- and
+trans-azobenzene, including a transition-structure search: page text of all three
+steps, the absorption query at 2.8 eV and the path list. Not checked: speech output
+of NVDA, JAWS or VoiceOver, in particular how a leading hyphen-minus, "ΔE‡" and
+"Emax" are spoken. Not changed: the note below the unit converter, which is shared
+with the graphical dialog.
+

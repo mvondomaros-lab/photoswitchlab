@@ -173,8 +173,10 @@ test("the in-app result escapes structure names and offers no report file", () =
   const displayed = lab.node("result-report-content").innerHTML;
   assert.ok(displayed.includes("&lt;script&gt;"));
   assert.ok(!displayed.includes("<script>"));
-  assert.ok(displayed.includes("Stärkste elektronische Übergänge"));
-  assert.ok(displayed.includes("Zugehöriges cis/trans-Paar"));
+  assert.ok(displayed.includes("<summary>Stärkste elektronische Übergänge</summary>")); // Collapsed: no task needs them.
+  assert.ok(displayed.indexOf("Absorptionsmaximum und Farbvorhersage") < displayed.indexOf("Stärkste elektronische Übergänge"));
+  assert.ok(!displayed.includes("<table")); // Lists read in one go; tables cell by cell.
+  assert.ok(!displayed.includes("GFN1-xTB") && !displayed.includes("INDO/S")); // Method names stay in the method section.
   assert.equal(lab.exported(), undefined);
   assert.ok(!fs.readFileSync("src/photoswitchlab/web/static/index.html", "utf8").includes("Ergebnisbericht"));
   const source = fs.readFileSync("src/photoswitchlab/web/static/accessibility.js", "utf8");
@@ -185,6 +187,8 @@ test("the in-app result escapes structure names and offers no report file", () =
 test("shared-energy probe immediately compares both configurations without capturing or choosing a partner", () => {
   const lab = accessibleLab();
   lab.state.molecules[1].spectrum = {...lab.molecule.spectrum, absorption: [0.3, 0.9]};
+  lab.molecule.name = "cis-Azobenzol";
+  lab.state.molecules[1].name = "trans-Azobenzol";
   lab.view.render();
   lab.node("curve-energy").value = "1,5";
   lab.node("curve-query").onclick();
@@ -219,36 +223,35 @@ test("paired spectra retain source-specific coverage warnings and explain unavai
   partner.spectrum = {...partner.spectrum, energy_ev: [2, 3, 4], absorption: [0, 2, 0], coverage_complete: false};
   lab.view.render();
   const main = lab.node("result-report-content").innerHTML;
-  assert.ok(main.includes("trans-Azobenzol · Minimumstruktur: Am oberen Rand des Beobachtungsfensters"));
-  assert.ok(main.includes("trans-Azobenzol · Minimumstruktur: Beobachtungsfenster 2 bis 4 eV"));
-  assert.ok(!main.includes("cis-Azobenzol · Minimumstruktur: Am oberen Rand"));
+  assert.ok(main.includes("trans-Azobenzol, Minimumstruktur: Am oberen Rand des Beobachtungsfensters"));
+  assert.ok(main.includes("trans-Azobenzol, Minimumstruktur: Beobachtungsfenster 2 bis 4 eV"));
+  assert.ok(!main.includes("cis-Azobenzol, Minimumstruktur: Am oberen Rand"));
   lab.node("curve-energy").value = "1,5";
   lab.node("curve-query").onclick();
   let probe = lab.node("curve-value").innerHTML;
-  assert.ok(probe.includes("trans-Azobenzol · Minimumstruktur: Bei 1,5 eV ist kein Kurvenwert verfügbar"));
+  assert.ok(probe.includes("trans-Azobenzol, Minimumstruktur: Bei 1,5 eV ist kein Kurvenwert verfügbar"));
   assert.ok(probe.includes("von 2 bis 4 eV"));
   assert.ok(probe.includes("0,5")); // cis remains valid.
   // A value outside the selected spectrum can still be available in its partner.
   lab.node("curve-energy").value = "3,5";
   lab.node("curve-query").onclick();
   probe = lab.node("curve-value").innerHTML;
-  assert.ok(probe.includes("cis-Azobenzol · Minimumstruktur: Bei 3,5 eV ist kein Kurvenwert verfügbar"));
-  assert.ok(probe.includes("1</td>")); // trans remains available despite incomplete high-edge coverage.
+  assert.ok(probe.includes("cis-Azobenzol, Minimumstruktur: Bei 3,5 eV ist kein Kurvenwert verfügbar"));
+  assert.ok(probe.includes("trans-Azobenzol, Minimumstruktur: 1</li>")); // trans remains available despite incomplete high-edge coverage.
 });
 
-test("color is a descriptive primary result without a distance metric and tables keep one visible title plus an accessible caption", () => {
+test("color is a descriptive primary result without a distance metric and every list has exactly one title", () => {
   const lab = accessibleLab("?text=1");
   lab.view.render();
   const main = lab.node("result-report-content").innerHTML;
-  assert.ok(main.includes("<h3>Farbvorhersage</h3>"));
-  assert.ok(main.includes("Geschätzte Lösungsfarbe") && main.includes("Lichtdurchlässigkeit"));
+  assert.ok(main.includes("<section><h3>Absorptionsmaximum und Farbvorhersage</h3>"));
+  assert.ok(main.includes("; Farbe ") && main.includes("gewichtete Lichtdurchlässigkeit") && main.includes("Modellvorhersagen"));
   assert.ok(!main.includes("Farbabstand") && !main.includes("CIE76"));
-  assert.ok(main.includes("<section><h3>Farbvorhersage</h3>"));
   assert.ok(!main.includes("Freiwillige"));
-  const body = data.reportBody([{title: "Testtabelle", columns: ["Struktur", "Wert"], rows: [["cis", "1"]]}]);
-  assert.equal((body.match(/<h3>Testtabelle<\/h3>/g) || []).length, 1);
-  assert.ok(body.includes('<caption class="sr-only">Testtabelle</caption>'));
-  assert.ok(!body.includes("<caption>"));
+  const body = data.reportBody([{title: "Testliste", columns: ["Struktur", "Emax|eV", "Farbe"], rows: [["cis", "1", "gelb"], ["trans", "nicht verfügbar", "rot"]]}]);
+  assert.equal((body.match(/Testliste/g) || []).length, 1);
+  assert.ok(body.includes("<li>cis: Emax 1 eV; Farbe gelb</li>"));
+  assert.ok(body.includes("<li>trans: Emax nicht verfügbar; Farbe rot</li>")); // No unit after a missing value.
 });
 
 test("automatic matching accepts all eight independent ring orientations and never crosses derivatives", () => {
@@ -291,9 +294,9 @@ test("a weak visible line remains discoverable while curve maximum and same-ener
     excitations_ev: [2.1, 3.5, 3.7, 4, 4.5, 5], oscillator_strengths: [0.0000002, .1, .2, .3, .4, .5]};
   lab.view.render();
   const report = lab.node("result-report-content").innerHTML;
-  assert.ok(report.includes("Emax = 2 eV"));
+  assert.ok(report.includes("Emax 2 eV"));
   assert.ok(report.includes("Weitere Übergänge im sichtbaren Bereich"));
-  assert.ok(report.includes("2,1</td>"));
+  assert.ok(report.includes("Übergang 1: 2,1 eV"));
   assert.ok(report.includes("2 mal zehn hoch minus 7"));
   assert.ok(!report.includes("Lokale Maxima"));
 });
@@ -306,7 +309,7 @@ test("reports follow the selected saved structure and preserve convergence and t
     failure_reason: "Verbindung nicht bestätigt", path: [{image: 0, energy_ev: -10, positions: [0, 0, 0, 1, 0, 0, 1, 2, 0]}, {image: 1, energy_ev: -9, positions: [0, 0, 0, 2, 0, 0, 2, 2, 0]}]};
   lab.view.render();
   const report = lab.node("result-report-content").innerHTML;
-  for (const text of ["Verbindung zwischen cis und trans bestätigt</th><td>nein", "Betrag über 20 cm⁻¹</th><td>1", "230", "Verbindung nicht bestätigt"]) assert.ok(report.includes(text), text);
+  for (const text of ["Verbindung zwischen cis und trans bestätigt: nein", "Betrag über 20 cm⁻¹: 1", "230", "Verbindung nicht bestätigt"]) assert.ok(report.includes(text), text);
   assert.ok(!report.includes("Elektronische Energiebarriere")); // Stated only for a converged transition structure.
   lab.molecule.converged = true;
   lab.molecule.ts_search.barrier_ev = 1;
@@ -325,7 +328,7 @@ test("inline structure selection calls the shared selection action without openi
   lab.view.render();
   lab.node("accessible-molecule-select").value = "b";
   lab.node("accessible-molecule-select").onchange();
-  assert.ok(lab.node("result-report-content").innerHTML.includes("B · Minimumstruktur"));
+  assert.ok(lab.node("result-report-content").innerHTML.includes("B, Minimumstruktur"));
   const template = fs.readFileSync("src/photoswitchlab/web/static/index.html", "utf8");
   assert.ok(!template.includes('id="transition-point"'));
   assert.ok(!template.includes('id="color-comparison"'));
@@ -509,7 +512,7 @@ test("human reports and collision labels contain chemical names and calculation 
   lab.state.molecules[1].name = "trans-Azobenzol";
   lab.state.molecules[1].id = "ffeeddccbbaa99887766554433221100";
   lab.view.render();
-  assert.equal(lab.node("accessible-molecule-select").options[0].text, "cis-Azobenzol · Minimumstruktur"); // flat: one entry per group
+  assert.equal(lab.node("accessible-molecule-select").options[0].text, "cis-Azobenzol, Minimumstruktur"); // flat: one entry per group
   lab.state.molecules.push({...lab.molecule, id: "0123456789abcdef0123456789abcdef"});
   lab.view.render();
   const groups = lab.node("accessible-molecule-select").options;
@@ -532,13 +535,15 @@ test("reaction paths are directly open while minimum searches need only one repo
   assert.equal(lab.node("accessible-path").hidden, false);
   assert.equal(lab.node("accessible-path").open, true);
   assert.equal(lab.node("accessible-path-summary").hidden, true);
-  const keyRows = lab.node("energy-table-body").options; // The mock stores replaced children here.
-  assert.deepEqual(keyRows.map((row) => row.children[0].textContent), ["Anfang", "Energiemaximum", "Ende"]);
-  assert.equal(keyRows[1].children[1].textContent, "2"); // The maximum is the second path structure.
+  const keyRows = lab.node("path-key").options.map((row) => row.textContent); // The mock stores replaced children here.
+  assert.deepEqual(keyRows.map((text) => text.split(",")[0]), ["Anfang", "Energiemaximum", "Ende"]);
+  assert.ok(keyRows[1].startsWith("Energiemaximum, Pfadstruktur 2: ΔE zum Anfang 19,3 kJ/mol; Diederwinkel ")); // The maximum is the second path structure.
   lab.records.push({step: 0, energy_ev: -10, positions: [0, 0, 0]}, {step: 1, energy_ev: -9, positions: [0, 0, 0]});
   lab.select({...lab.molecule, id: "iteration", ts_search: null});
   assert.equal(lab.node("accessible-path").hidden, true);
-  assert.ok(lab.node("result-report-content").innerHTML.includes("2 gespeicherte Rechenschritte; die elektronische Energie stieg"));
+  const iteration = lab.node("result-report-content").innerHTML;
+  assert.ok(iteration.indexOf("<li>Elektronische Energie:") < iteration.indexOf("<summary>Weitere Angaben</summary>")); // Values first.
+  assert.ok(iteration.indexOf("<summary>Weitere Angaben</summary>") < iteration.indexOf("2 gespeicherte Rechenschritte; die elektronische Energie stieg"));
   lab.state.step = "spectrum";
   lab.view.render();
   assert.equal(lab.node("atom-explorer").hidden, true); // Distances are not needed for spectra.
@@ -553,8 +558,8 @@ test("all positive visible transitions supplement the strongest five without dup
   const sections = lab.view.reportSections;
   const strongest = sections.find((section) => section.title === "Stärkste elektronische Übergänge").rows;
   const visible = sections.find((section) => section.title === "Weitere Übergänge im sichtbaren Bereich").rows;
-  assert.deepEqual(Array.from(strongest, (row) => row[0]), [8, 7, 6, 5, 4]);
-  assert.deepEqual(Array.from(visible, (row) => row[0]), [1, 2]);
+  assert.deepEqual(Array.from(strongest, (row) => row[0]), [8, 7, 6, 5, 4].map((index) => `Übergang ${index}`));
+  assert.deepEqual(Array.from(visible, (row) => row[0]), ["Übergang 1", "Übergang 2"]);
   assert.equal(JSON.stringify(lab.molecule.spectrum), original);
   const tie = data.strongestTransitions({energy_ev: [1, 5], absorption: [0, 1], excitations_ev: [4, 3, 3], oscillator_strengths: [.5, .5, .5]});
   assert.deepEqual(tie.map((transition) => transition.index), [2, 3, 1]);
@@ -618,8 +623,8 @@ test("close paired maxima and absorption values keep distinguishable displays wi
   lab.molecule.spectrum = {energy_ev: [1.5, 3.0011, 5.5], absorption: [0, .2341, 0], excitations_ev: [3.0011, 3.0012], oscillator_strengths: [1.23e-28, .2]};
   partner.spectrum = {...lab.molecule.spectrum, energy_ev: [1.5, 3.0012, 5.5], absorption: [0, .2342, 0]};
   lab.view.render();
-  const pair = lab.view.reportSections.find((section) => section.title === "Zugehöriges cis/trans-Paar");
-  assert.deepEqual(Array.from(pair.rows, (row) => row[2]), ["3,0011", "3,0012"]);
+  const pair = lab.view.reportSections.find((section) => section.title === "Absorptionsmaximum und Farbvorhersage");
+  assert.deepEqual(Array.from(pair.rows, (row) => row[1]), ["3,0011", "3,0012"]);
   const transitions = lab.view.reportSections.find((section) => section.title === "Stärkste elektronische Übergänge").rows;
   assert.equal(transitions.length, 2);
   assert.deepEqual(Array.from(transitions, (row) => row[1]), ["3,0012", "3,0011"]);

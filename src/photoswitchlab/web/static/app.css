@@ -1533,7 +1533,6 @@ select {
 .text-preferred #simple-tools .quiet { display: inline-flex; align-items: center; min-height: 44px; padding: .6rem .85rem; color: var(--blue); background: #f3f6fa; border: 1px solid #b7c9df; border-radius: 7px; text-decoration: none; }
 .text-preferred #simple-structure-figure { margin: 1.25rem 0; }
 .text-preferred #simple-structure-image { display: block; width: 100%; max-width: 20rem; max-height: 15rem; object-fit: contain; }
-.text-preferred #simple-structure-figure figcaption { margin-top: .5rem; color: var(--muted); font-size: .875rem; }
 .text-preferred .table-scroll { overflow-x: auto; }
 @media (max-width: 480px) {
   .text-preferred main#workspace { padding-inline: .75rem; }
@@ -1593,3 +1592,7 @@ body:not(.text-preferred) .sonification, body:not(.text-preferred) #spectrum-son
 .text-preferred #substituent-count { margin-left: 0; font-size: .9375rem; }
 .text-preferred #substituent-count::before { content: "· "; }
 .text-preferred #structure-library { margin-top: 1.25rem; }
+/* The chart keeps its image description; its color legend and image export are for the graphical mode. */
+.text-preferred #simple-spectrum-plot .energy-heading, .text-preferred #simple-spectrum-plot .energy-toolbar { display: none; }
+.text-preferred #result-report-content ul, .text-preferred #path-key, .text-preferred #curve-value ul { margin: .5rem 0; padding-left: 1.25rem; }
+.text-preferred #result-report-content li, .text-preferred #path-key li, .text-preferred #curve-value li { margin: .35rem 0; }

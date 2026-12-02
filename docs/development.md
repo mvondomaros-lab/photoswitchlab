@@ -68,7 +68,12 @@ puts compact navigation in the reading flow and omits the duplicate outline.
 
 `accessibility.js` builds a compact report directly from saved calculation results. It is
 shown on the page only: there is no report download and no separate
-remembered-observation collection or capture/remove/clear workflow. Reports show the
+remembered-observation collection or capture/remove/clear workflow. The report is
+written for linear listening: values a task asks for come first, every row is one
+list item (`reportBody` builds it from the row label and `label|unit` columns; no
+tables), details no task needs go into the closed “Weitere Angaben” section, and
+limits are stated only when they apply. Do not add method names or status lines that
+are true for every result. Reports show the
 selected result, its chemical source identity and status, and only contextually related
 comparisons. Technical IDs never appear in student-facing app text,
 including optional data. Name collisions use human calculation numbers. Internal state

@@ -273,12 +273,18 @@ globalThis.AccessibleData = {
     return a && b ? Math.hypot(...a.map((v, i) => v - b[i])) : null;
   },
   reportBody(sections) {
-    const escape = (value) => String(value ?? "").replace(/[&<>"']/g, (c) => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"})[c]);
-    return sections.map(({title, paragraphs = [], rows = [], columns, optional = false}) => {
-      const body =
-      paragraphs.map((p) => `<p>${ScientificDisplay.html(p)}</p>`).join("") +
-      (rows.length ? `<div class="table-scroll" role="region" aria-label="${escape(ScientificDisplay.spoken(title))}"><table><caption class="sr-only">${escape(ScientificDisplay.spoken(title))}</caption><thead><tr>${(columns || ["Größe oder Angabe", "Wert"]).map((label) => `<th scope="col">${escape(label)}</th>`).join("")}</tr></thead><tbody>` + rows.map((row) => `<tr>${row.map((value, index) => index ? `<td>${ScientificDisplay.html(value)}</td>` : `<th scope="row">${ScientificDisplay.html(value)}</th>`).join("")}</tr>`).join("") + "</tbody></table></div>" : "");
-      return optional ? `<details><summary>${ScientificDisplay.html(title)}</summary>${body}</details>` : `<section><h3>${ScientificDisplay.html(title)}</h3>${body}</section>`;
+    const html = (value) => ScientificDisplay.html(value);
+    // One sentence per row: a screen reader reads a list item in one go, but a table cell by
+    // cell. A column is "label|unit"; the unit follows the value.
+    const item = (row, columns) => `${row[0]}: ` + (columns ? row.slice(1).map((value, index) => {
+      const [label, unit] = columns[index + 1].split("|");
+      return `${label ? `${label} ` : ""}${value}${unit && !String(value).startsWith("nicht verfügbar") ? ` ${unit}` : ""}`;
+    }).join("; ") : row[1]);
+    return sections.map(({title, paragraphs = [], rows = [], columns, notes = [], optional = false}) => {
+      const body = paragraphs.map((p) => `<p>${html(p)}</p>`).join("") +
+        (rows.length ? `<ul>${rows.map((row) => `<li>${html(item(row, columns))}</li>`).join("")}</ul>` : "") +
+        notes.map((note) => `<p class="note">${html(note)}</p>`).join("");
+      return optional ? `<details><summary>${html(title)}</summary>${body}</details>` : `<section><h3>${html(title)}</h3>${body}</section>`;
     }).join("");
   },
   csv(rows) {
@@ -369,7 +375,7 @@ globalThis.AccessibilityView = {
       if (element.hidden || pathSonification?.key === profile.key) return;
       const points = profile.relative.map((y, index) => ({x: index + 1, y}));
       const axes = {
-        x: {label: "Pfadstruktur", format: (x) => `Pfadstruktur ${x}, C–N=N–C ${fmt(profile.dihedrals[x - 1], 0)} °`},
+        x: {label: "Pfadstruktur", format: (x) => `Pfadstruktur ${x}, Diederwinkel ${fmt(profile.dihedrals[x - 1], 0)} °`},
         y: {label: "ΔE zum Anfang / (kJ/mol)", format: (y) => `${ScientificDisplay.significant(y, 3)} kJ/mol`},
       };
       try {
@@ -387,26 +393,25 @@ globalThis.AccessibilityView = {
       }
     };
     const identity = (m) => {
-      const label = context.label(m);
-      const collisions = context.state.molecules.filter((other) => context.label(other) === label && other.kind === m.kind);
+      const label = context.label(m).replaceAll(" · ", ", "); // A middle dot may be spoken as a word.
+      const collisions = context.state.molecules.filter((other) => context.label(other) === context.label(m) && other.kind === m.kind);
       if (collisions.length < 2) return label;
       const number = collisions.findIndex((other) => other.id === m.id) + 1;
-      return `${label} · Berechnung ${number || 1}`;
+      return `${label}, Berechnung ${number || 1}`;
     };
     const kind = (m) => ({initial: "Startstruktur", minimum: "Minimumstruktur", ts: "Übergangsstruktur", unconverged: "Optimierung nicht abgeschlossen"})[m.kind] || m.kind;
-    const recordLabel = (m) => `${identity(m)} · ${kind(m)}`;
+    const recordLabel = (m) => identity(m).includes(kind(m)) ? identity(m) : `${identity(m)}, ${kind(m)}`;
     const source = (m) => context.state.molecules.find((other) => other.id === m.parent_id);
     const windowText = (m) => `${fmt(m.spectrum?.energy_ev?.[0])} bis ${fmt(m.spectrum?.energy_ev?.at(-1))} eV`;
     const coverageWarning = (m) => m.spectrum?.coverage_complete === false
       ? `${recordLabel(m)}: Am oberen Rand des Beobachtungsfensters fehlen möglicherweise Beiträge weiterer Übergänge; die relative Absorption kann dort unterschätzt werden.` : null;
-    const geometryRows = (m) => [identity(m), kind(m), fmt(m.properties?.energy_ev, 4), fmt(m.properties?.dihedral_deg, 1), fmt(m.properties?.ring_distance_pm, 0)];
-    const geometryColumns = ["Struktur", "Strukturart", "E / eV", "C–N=N–C / °", "Ringabstand / pm"];
-    const maximumText = (spectrum) => {
+    const geometryRows = (m) => [recordLabel(m), fmt(m.properties?.energy_ev, 4), fmt(m.properties?.dihedral_deg, 1), fmt(m.properties?.ring_distance_pm, 0)];
+    const geometryColumns = ["Struktur", "Energie|eV", "Diederwinkel|°", "Ringabstand|pm"];
+    const maximumCaveats = (spectrum) => {
       const maximum = data.curveMaximum(spectrum);
-      if (!maximum) return "Kein abgegrenztes Absorptionsmaximum in den gespeicherten Kurvenwerten.";
-      return `Absorptionsmaximum des verbreiterten Spektrums im berechneten Energiebereich: Emax = ${fmt(maximum.energy)} eV (${fmt(1239.8419843320026 / maximum.energy, 0)} nm).` +
-        (maximum.boundary ? " Der höchste gespeicherte Wert liegt am Rand des Energiebereichs; ein inneres Maximum ist dort nicht bestimmt." : "") +
-        (maximum.multiple ? " Mehrere gespeicherte Punkte haben denselben Höchstwert; angegeben ist die kleinste Energie." : "");
+      if (!maximum) return ["Kein abgegrenztes Absorptionsmaximum in den gespeicherten Kurvenwerten."];
+      return [...(maximum.boundary ? ["Der höchste gespeicherte Wert liegt am Rand des Energiebereichs; ein inneres Maximum ist dort nicht bestimmt."] : []),
+        ...(maximum.multiple ? ["Mehrere gespeicherte Punkte haben denselben Höchstwert; angegeben ist die kleinste Energie."] : [])];
     };
     const measurement = () => {
       const first = Number($("atom-first").value), second = Number($("atom-second").value), third = Number($("atom-third").value);
@@ -465,9 +470,8 @@ globalThis.AccessibilityView = {
       const unavailable = partners.flatMap((other, index) => values[index] == null
         ? [`${recordLabel(other)}: Bei ${ScientificDisplay.significant(energy, 4)} eV ist kein Kurvenwert verfügbar. Das Beobachtungsfenster reicht von ${windowText(other)}.`] : []);
       const sections = [{title: values.some((value) => value != null) ? `Relative Absorption bei ${ScientificDisplay.significant(energy, 4)} eV (${fmt(1239.8419843320026 / energy, 0)} nm)` : "Absorptionsabfrage",
-        paragraphs: ["Werte der verbreiterten Spektren bei derselben Energie.", ...unavailable, ...(!partner ? ["Kein eindeutig zuordenbares cis/trans-Paar mit abgeschlossenen Minimumsuchen und Spektren gespeichert."] : [])],
-        columns: ["Struktur", "Konfiguration", "Relative Absorption"], rows: values.some((value) => value != null)
-          ? partners.map((other, index) => [recordLabel(other), other.settings?.configuration || "nicht angegeben", displayedValues[index]]) : []}];
+        paragraphs: [...unavailable, ...(!partner ? ["Kein eindeutig zuordenbares cis/trans-Paar mit abgeschlossenen Minimumsuchen und Spektren gespeichert."] : [])],
+        rows: values.some((value) => value != null) ? partners.map((other, index) => [recordLabel(other), displayedValues[index]]) : []}];
       display("curve-value", sections);
     }
     $("curve-query").onclick = () => {
@@ -528,13 +532,18 @@ globalThis.AccessibilityView = {
       const subs = (m.settings?.substituents || []).flatMap((sub, index) => sub === "H" ? [] : [`${index % 5 + 2}${index >= 5 ? "′" : ""}: ${context.substituentLabel(sub)}`]);
       const structuralFacts = `${m.formula}, ${m.atom_count} Atome. Konfiguration: ${m.settings?.configuration || "nicht angegeben"}. Substituenten: ${subs.join("; ") || "keine"}.`;
       const validation = m.kind === "initial" ? "Generierte, noch nicht quantenchemisch optimierte Startstruktur." : m.converged === false ? "Optimierung nicht abgeschlossen." : m.converged === true ? "Optimierung abgeschlossen." : "Status der Optimierung nicht angegeben.";
-      reportSections = [{title: recordLabel(m), paragraphs: [structuralFacts, ...(!(m.ts_search && step === "optimize") ? [validation] : [])]}];
-      if (step !== "build") reportSections[0].paragraphs.push("Elektronische Energien: GFN1-xTB.");
+      // The values a task asks for come first, one per line. Whatever no task needs is collected
+      // in one closed section at the end; method names stay in the method section.
+      const further = [];
+      reportSections = [{title: recordLabel(m), paragraphs: [], rows: []}];
+      const head = reportSections[0];
+      (step === "build" ? head.paragraphs : further).push(structuralFacts);
+      if (m.converged !== true && !(m.ts_search && step === "optimize")) head.paragraphs.push(validation);
       $("simple-structure-figure").hidden = !m.svg;
       if (m.svg) {
         const image = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(m.svg);
         if ($("simple-structure-image").getAttribute?.("src") !== image) $("simple-structure-image").setAttribute?.("src", image);
-        $("simple-structure-image").alt = `Strukturformel von ${context.label(m)}. Bindungen und Ringpositionen sind zusätzlich als Text verfügbar.`;
+        $("simple-structure-image").alt = `Strukturformel von ${context.label(m)}`;
       }
       path = !!m.ts_search?.path?.length;
       points = path ? m.ts_search.path : context.records().filter((record) => Number.isFinite(record.energy_ev));
@@ -555,14 +564,16 @@ globalThis.AccessibilityView = {
       }
       if (step === "optimize") {
         // A minimum search needs one sentence, not its own collapsible section.
+        if (preview) head.paragraphs.push(`Werte für ${path ? `Pfadstruktur ${pointIndex + 1}` : `Rechenschritt ${selected.step}`}.`);
+        head.rows.push(["Elektronische Energie", `${fmt(properties?.energy_ev, 4)} eV`], ["Diederwinkel", `${fmt(properties?.dihedral_deg, 1)} °`], ["Ringabstand", `${fmt(properties?.ring_distance_pm, 0)} pm`]);
         if (!path && points.length > 1 && !context.state.busy) {
           const change = (points.at(-1).energy_ev - points[0].energy_ev) * kjPerEv;
-          reportSections[0].paragraphs.push(`${points.length} gespeicherte Rechenschritte; die elektronische Energie ${change < 0 ? "sank" : "stieg"} vom ersten zum letzten Schritt um ${ScientificDisplay.significant(Math.abs(change), 3)} kJ/mol.`);
+          further.push(`${points.length} gespeicherte Rechenschritte; die elektronische Energie ${change < 0 ? "sank" : "stieg"} vom ersten zum letzten Schritt um ${ScientificDisplay.significant(Math.abs(change), 3)} kJ/mol.`);
         }
-        reportSections.push({title: "Geometrie", paragraphs: [geometryText, azoAngles].filter(Boolean)});
+        if (azoAngles) further.push(azoAngles);
         const input = source(m), partner = data.partner(m, context.state.molecules);
-        const related = [m, input, partner, partner && source(partner)].filter((item, index, all) => item && all.findIndex((other) => other?.id === item.id) === index);
-        if (related.length > 1) reportSections.push({title: "Zugehörige Start- und Minimumstrukturen", columns: geometryColumns, rows: related.map(geometryRows)});
+        const related = [input, partner, partner && source(partner)].filter((item, index, all) => item && item.id !== m.id && all.findIndex((other) => other?.id === item.id) === index);
+        if (related.length) reportSections.push({title: "Zugehörige Strukturen", columns: geometryColumns, rows: related.map(geometryRows)});
         if (preview) reportSections.push({title: "Ausgewählte Zwischenstruktur", paragraphs: [`ΔE zur ersten gespeicherten ${path ? "Pfadstruktur" : "Suchstruktur"}: ${ScientificDisplay.significant(selected.energy_ev - points[0].energy_ev, 3)} eV.`]});
       }
       if (m.ts_search && step === "optimize") {
@@ -575,7 +586,7 @@ globalThis.AccessibilityView = {
           ["Optimierung abgeschlossen", m.converged === true ? "ja" : "nein"],
           ["Verbindung zwischen cis und trans bestätigt", ts.connectivity?.verified === true ? "ja" : ts.connectivity?.verified === false ? "nein" : "noch nicht geprüft"],
           ["Imaginäre Frequenzen mit einem Betrag über 20 cm⁻¹", ts.validation?.imaginary_count ?? "noch nicht geprüft"],
-          ["Betrag der imaginären Frequenz / cm⁻¹", Number.isFinite(ts.validation?.imaginary_frequency_cm1) ? ScientificDisplay.frequency(ts.validation.imaginary_frequency_cm1) : "nicht verfügbar"],
+          ["Betrag der imaginären Frequenz", Number.isFinite(ts.validation?.imaginary_frequency_cm1) ? `${ScientificDisplay.frequency(ts.validation.imaginary_frequency_cm1)} cm⁻¹` : "nicht verfügbar"],
         ]});
       }
       const previousElements = graph.map((atom) => atom.element).join();
@@ -633,16 +644,10 @@ globalThis.AccessibilityView = {
         tableSignature = tableKey;
         const peak = relative.indexOf(Math.max(...relative));
         const rows = path ? [["Anfang", 0], ["Energiemaximum", peak], ["Ende", points.length - 1]] : [];
-        $("energy-table-body").replaceChildren(...rows.map(([label, index]) => {
-          const tr = document.createElement("tr");
-          [label, String(index + 1), ScientificDisplay.significant(relative[index], 3), fmt(dihedrals[index], 1)].forEach((text, column) => {
-            const cell = document.createElement(column ? "td" : "th");
-            if (!column) cell.scope = "row";
-            cell.textContent = text;
-            if (ScientificDisplay.spoken(text) !== text) cell.innerHTML = ScientificDisplay.html(text);
-            tr.append(cell);
-          });
-          return tr;
+        $("path-key").replaceChildren(...rows.map(([label, index]) => {
+          const item = document.createElement("li");
+          ScientificDisplay.setText(item, `${label}, Pfadstruktur ${index + 1}: ΔE zum Anfang ${ScientificDisplay.significant(relative[index], 3)} kJ/mol; Diederwinkel ${fmt(dihedrals[index], 1)} °`);
+          return item;
         }));
       }
       renderPathSonification(path && this.prefersText && !context.state.busy ? {key: tableKey, relative, dihedrals} : null);
@@ -651,37 +656,37 @@ globalThis.AccessibilityView = {
       if (step === "spectrum" && spectrum) {
         const transitions = data.strongestTransitions(spectrum), color = SolutionColor.estimate(spectrum);
         const transitionEnergies = ScientificDisplay.compare(spectrum.excitations_ev || [], "energy");
-        const transitionRows = transitions.map((transition) => [transition.index, transitionEnergies[transition.index - 1], fmt(1239.8419843320026 / transition.energy, 0), strength(transition.strength)]);
+        const transitionColumns = ["Übergang", "|eV", "|nm", "Oszillatorstärke"];
+        const transitionRows = transitions.map((transition) => [`Übergang ${transition.index}`, transitionEnergies[transition.index - 1], fmt(1239.8419843320026 / transition.energy, 0), strength(transition.strength)]);
         const visible = (spectrum.excitations_ev || []).map((energy, index) => ({energy, index, strength: spectrum.oscillator_strengths?.[index]}))
           .filter((transition) => transition.energy >= 1239.8419843320026 / 780 && transition.energy <= 1239.8419843320026 / 380 && transition.strength > 0 && Number.isFinite(transition.strength));
         const additionalVisible = visible.filter((transition) => !transitions.some((shown) => shown.index === transition.index + 1))
           .sort((a, b) => b.strength - a.strength || a.energy - b.energy || a.index - b.index);
-        const spectralNote = `INDO/S–CIS. Beobachtungsfenster: ${fmt(spectrum.energy_ev?.[0])} bis ${fmt(spectrum.energy_ev?.at(-1))} eV. Relative Absorption in willkürlichen Einheiten.` +
-          (spectrum.coverage_complete === false ? " Am oberen Rand fehlen möglicherweise Beiträge weiterer Übergänge; die Absorption kann dort unterschätzt werden." : "");
-        reportSections.push({title: "UV/Vis-Spektrum", paragraphs: [maximumText(spectrum), data.visibleCoverage(spectrum), spectralNote]});
+        const curve = data.curveOverview(spectrum);
+        further.push(`Beobachtungsfenster: ${windowText(m)}. Relative Absorption in willkürlichen Einheiten.`);
         const partner = data.partner(m, context.state.molecules, true);
         const paired = [m, ...(partner ? [partner] : [])].sort((a, b) => (a.settings?.configuration || "").localeCompare(b.settings?.configuration || ""));
-        if (partner) {
-          const maxima = ScientificDisplay.compare(paired.map((other) => data.curveMaximum(other.spectrum)?.energy), "energy");
-          const differentWindow = spectrum.energy_ev[0] !== partner.spectrum.energy_ev[0] || spectrum.energy_ev.at(-1) !== partner.spectrum.energy_ev.at(-1);
-          reportSections.push({title: "Zugehöriges cis/trans-Paar", paragraphs: [coverageWarning(partner), ...(differentWindow ? [`${recordLabel(partner)}: Beobachtungsfenster ${windowText(partner)}.`] : [])].filter(Boolean),
-            columns: ["Struktur", "Konfiguration", "Emax / eV"],
-            rows: paired.map((other, index) => [identity(other), other.settings.configuration, maxima[index]])});
-        } else reportSections.push({title: "cis/trans-Vergleich", paragraphs: ["Kein eindeutig zuordenbares cis/trans-Paar mit abgeschlossenen Minimumsuchen und Spektren gespeichert. Berechnen Sie beide Konfigurationen desselben Substitutionsmusters."]});
+        const maxima = ScientificDisplay.compare(paired.map((other) => data.curveMaximum(other.spectrum)?.energy), "energy");
+        const differentWindow = partner && (spectrum.energy_ev[0] !== partner.spectrum.energy_ev[0] || spectrum.energy_ev.at(-1) !== partner.spectrum.energy_ev.at(-1));
         const second = partner && SolutionColor.estimate(partner.spectrum), distance = color && second ? data.colorDistance(color.rgb, second.rgb) : null;
         if (distance != null) colorComparisonRecord = {first_id: m.id, second_id: partner.id, first_rgb: color.rgb, second_rgb: second.rgb, cie76_distance: distance, reference_white: "D65", gamut: "clipped_sRGB", color_assumption: "fixed_absorbance_scale_no_concentration_or_path_length"};
-        // Color is reported descriptively; the CIE76 distance stays in the JSON export only.
-        reportSections.push({title: "Farbvorhersage",
-          paragraphs: ["Modellvorhersage mit fester Absorbanzskalierung, keiner bestimmten Konzentration oder Schichtdicke zugeordnet."],
-          columns: ["Struktur", "Konfiguration", "Geschätzte Lösungsfarbe", "Gewichtete Lichtdurchlässigkeit / %"],
-          rows: paired.map((other) => { const result = SolutionColor.estimate(other.spectrum); return [identity(other), other.settings?.configuration || "nicht angegeben", result ? data.color(result.rgb) : "nicht verfügbar: unvollständige oder nicht auswertbare Spektraldaten", result ? ScientificDisplay.percent(100 * result.luminance) : "nicht verfügbar"]; })});
+        // One entry per configuration with the three quantities of the protocol. Limits appear
+        // only when they apply. The CIE76 distance stays in the JSON export.
+        reportSections.push({title: "Absorptionsmaximum und Farbvorhersage",
+          paragraphs: [...maximumCaveats(spectrum), ...paired.map(coverageWarning),
+            ...(curve.visible.coverage !== "full" ? [data.visibleCoverage(spectrum)] : []),
+            ...(differentWindow ? [`${recordLabel(partner)}: Beobachtungsfenster ${windowText(partner)}.`] : [])].filter(Boolean),
+          columns: ["Struktur", "Emax|eV", "Farbe", "gewichtete Lichtdurchlässigkeit|%"],
+          rows: paired.map((other, index) => { const result = SolutionColor.estimate(other.spectrum); return [identity(other), maxima[index], result ? data.color(result.rgb) : "nicht verfügbar", result ? ScientificDisplay.percent(100 * result.luminance) : "nicht verfügbar"]; }),
+          notes: ["Farbe und Lichtdurchlässigkeit sind Modellvorhersagen mit fester Absorbanzskalierung, keiner bestimmten Konzentration oder Schichtdicke zugeordnet."]});
         // Values the tasks ask for come first; transition lists stay collapsed so nobody has to hear them to reach a value.
         reportSections.push({title: "Stärkste elektronische Übergänge", optional: true, paragraphs: [`Bis zu fünf stärkste Übergänge im Beobachtungsfenster ${fmt(spectrum.energy_ev[0], 1)}–${fmt(spectrum.energy_ev.at(-1), 1)} eV, absteigend nach Oszillatorstärke. Die Oszillatorstärke f beschreibt die berechnete Übergangsstärke; sie ist keine gemessene Absorbanz.`,
           ...(!transitions.length ? ["Keine Übergänge mit positiver Oszillatorstärke im Beobachtungsfenster."] : [])],
-          columns: ["Übergang", "E / eV", "λ / nm", "Oszillatorstärke f"], rows: transitionRows});
-        if (additionalVisible.length) reportSections.push({title: "Weitere Übergänge im sichtbaren Bereich", optional: true, columns: ["Übergang", "E / eV", "λ / nm", "Oszillatorstärke f"],
-          rows: additionalVisible.map((transition) => [transition.index + 1, transitionEnergies[transition.index], fmt(1239.8419843320026 / transition.energy, 0), strength(transition.strength)])});
+          columns: transitionColumns, rows: transitionRows});
+        if (additionalVisible.length) reportSections.push({title: "Weitere Übergänge im sichtbaren Bereich", optional: true, columns: transitionColumns,
+          rows: additionalVisible.map((transition) => [`Übergang ${transition.index + 1}`, transitionEnergies[transition.index], fmt(1239.8419843320026 / transition.energy, 0), strength(transition.strength)])});
       }
+      if (further.length) reportSections.push({title: "Weitere Angaben", optional: true, paragraphs: further});
       display("result-report-content", reportSections);
       updateQuery();
       this.reportSections = reportSections;

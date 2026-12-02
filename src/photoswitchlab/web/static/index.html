@@ -17,7 +17,7 @@ document their own choices.
     <meta name="description" content="$brand_title · $brand_subtitle"/>
     <link rel="icon" type="image/svg+xml" href="static/brand-mark.svg"/>
     <link rel="stylesheet" href="static/header.css?v=8"/>
-    <link rel="stylesheet" href="static/app.css?v=ui-79"/>
+    <link rel="stylesheet" href="static/app.css?v=ui-80"/>
     <script src="static/vendor/ngl.js" defer></script>
     <script src="static/vendor/chart.js" defer></script>
     <script src="static/progress.js?v=ui-36" defer></script>
@@ -26,7 +26,7 @@ document their own choices.
     <script src="static/vendor/chart2music.js?v=1.20.0" defer></script>
     <script src="static/sonification-audio.js?v=1" defer></script>
     <script src="static/presentation.js?v=6" defer></script>
-    <script src="static/accessibility.js?v=23" defer></script>
+    <script src="static/accessibility.js?v=25" defer></script>
     <script src="static/app.js?v=ui-117" defer></script>
 </head>
 <body>
@@ -442,18 +442,14 @@ document their own choices.
                 <button id="cancel" class="small-button">Abbrechen</button>
             </div>
             <details id="accessible-results" class="accessible-results" hidden>
-                <summary id="accessible-results-summary">Struktur und Ergebnisse als Text und Tabellen</summary>
+                <summary id="accessible-results-summary">Struktur und Ergebnisse als Text</summary>
                 <div id="accessible-current">
                     <div id="result-report-content"></div>
                     <details id="accessible-path" hidden>
                         <summary id="accessible-path-summary">Reaktionspfad</summary>
                         <h3 id="accessible-path-title" hidden>Reaktionspfad</h3>
                         <p id="accessible-path-note" class="note"></p>
-                        <div id="path-key" class="table-scroll" role="region" aria-label="Eckwerte des Reaktionspfads"><table>
-                            <caption>Eckwerte des Reaktionspfads</caption>
-                            <thead><tr><th scope="col">Pfadpunkt</th><th scope="col">Pfadstruktur</th><th scope="col">ΔE zum Anfang / (kJ/mol)</th><th scope="col">C–N=N–C / °</th></tr></thead>
-                            <tbody id="energy-table-body"></tbody>
-                        </table></div>
+                        <ul id="path-key" aria-label="Eckwerte des Reaktionspfads"></ul>
                         <div id="path-sonification" class="sonification" aria-describedby="path-sonification-hint"
                              aria-label="Hörbarer Energieverlauf" hidden>Hörbarer Energieverlauf</div>
                         <p id="path-sonification-hint" class="note" hidden>Pfeiltasten links und rechts: von Pfadstruktur zu Pfadstruktur; die Tonhöhe folgt der Energie. H zeigt alle Tastenbefehle.</p>
@@ -465,7 +461,7 @@ document their own choices.
                              aria-label="Hörbares UV/Vis-Spektrum" hidden>Hörbares UV/Vis-Spektrum</div>
                         <p id="spectrum-sonification-hint" class="note" hidden>Pfeiltasten links und rechts: Energie in Schritten von 0,05 eV; die Tonhöhe folgt der relativen Absorption. Bild auf und Bild ab wechseln zwischen den Konfigurationen; H zeigt alle Tastenbefehle.</p>
                         <div id="spectrum-sonification-cc" class="sr-only"></div>
-                        <label for="curve-energy">Absorption bei gleicher Energie vergleichen / eV</label>
+                        <label for="curve-energy">Energie für den Absorptionsvergleich in eV</label>
                         <input id="curve-energy" type="text" inputmode="decimal" autocomplete="off" aria-describedby="curve-value"/>
                         <button id="curve-query" class="text-button" type="button">Absorption bestimmen</button>
                         <div id="curve-value" role="status"></div>
@@ -473,7 +469,6 @@ document their own choices.
                 </div>
                 <figure id="simple-structure-figure" class="simple-only" hidden>
                     <img id="simple-structure-image" alt=""/>
-                    <figcaption>Strukturformel der ausgewählten Struktur</figcaption>
                 </figure>
                 <details id="atom-explorer">
                     <summary>Atome, Bindungen und Abstände</summary>

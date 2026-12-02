@@ -44,8 +44,9 @@ JAWS and NVDA differ most in live regions, select menus and virtual-cursor handl
 
 4. **J** Creating cis- and trans-azobenzene announces success; the structure select
    lists both entries.
-5. The structure report reads composition, connectivity and geometry as text and
-   tables; table navigation (Ctrl+Alt+arrows) reads row and column headers.
+5. The structure report reads composition and connectivity as text; list
+   navigation (L, I) reaches the value lists, and each entry is spoken as one
+   sentence.
 
 ### Task 2: symmetry
 
@@ -74,8 +75,8 @@ JAWS and NVDA differ most in live regions, select menus and virtual-cursor handl
 ### Task 5: reaction path
 
 13. **J** The transition-structure search announces its result and the connection
-    check; the key-value table gives ΔE and dihedral for start, maximum and end,
-    and both barriers can be derived from it without copying the table.
+    check; the result states ΔE‡ for the search direction, and the path list gives
+    ΔE and dihedral for start, maximum and end.
 14. **J** The audible energy profile steps from path structure to path structure,
     speaks dihedral and ΔE in kJ/mol, and the pitch peaks at the maximum.
 
@@ -87,9 +88,14 @@ JAWS and NVDA differ most in live regions, select menus and virtual-cursor handl
     energies, the screen reader speaks energy, wavelength and absorption, the
     pitch follows absorption. Check also that H (help) and the escape from the plot
     work under JAWS, where the virtual cursor may intercept arrow keys.
-17. The absorption comparison of cis and trans at the same energies is readable as
-    a table.
+17. The absorption comparison of cis and trans at the same energy is read as two
+    list entries after the query.
 18. Safari with VoiceOver: sonification plays sound on the first key press.
+
+### Speech of values
+
+18a. **J** A negative energy (“-1008,6706 eV”) is spoken with “minus”; “ΔE‡”,
+    “Emax”, “cm⁻¹” and “°” are spoken intelligibly. Note the exact speech where not.
 
 ### Protocol and website
 
